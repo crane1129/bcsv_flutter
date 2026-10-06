@@ -12,12 +12,17 @@ class AppBarHeaderText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       textBaseline: TextBaseline.alphabetic,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       children: <Widget>[
-        Text(text1, style: kAppBarTextStyle(context)),
+        Flexible(
+          child: Text(text1, style: kAppBarTextStyle(context), overflow: TextOverflow.ellipsis),
+        ),
         SizedBox(width: text2.isEmpty? 0 : 5.0),
-        Text(text2, style: kAppBarTextStyleSmall(context)),
+        if (text2.isNotEmpty)
+          Flexible(
+            child: Text(text2, style: kAppBarTextStyleSmall(context), overflow: TextOverflow.ellipsis),
+          ),
       ],
     );
   }

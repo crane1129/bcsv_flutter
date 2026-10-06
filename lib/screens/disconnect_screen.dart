@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:bcsv_flutter_project/services/background_service.dart';
-import 'package:bcsv_flutter_project/screens/home_screen.dart';
+import 'package:bcsv_flutter_project/presentation/navigation/app_shell.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'dart:async';
 import 'dart:developer';
@@ -118,7 +118,7 @@ class _DisconnectScreenState extends State<DisconnectScreen>
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => widget.returnScreen ?? MyHomePage(),
+        builder: (context) => widget.returnScreen ?? const AppShell(),
       ),
     );
   }
@@ -164,7 +164,7 @@ class _DisconnectScreenState extends State<DisconnectScreen>
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
+                        color: theme.colorScheme.shadow.withValues(alpha: 0.1),
                         blurRadius: 20,
                         offset: Offset(0, 8),
                       ),

@@ -23,8 +23,8 @@ const kCardIconColor = Color(0xFFF9AA33);
 const kMainAppBarColor = Color(0xFF232F34);
 const kMainThemeColor = Color(0xFF0C1B21);
 //const kDrawerBackgroundColor = Color(0xFF223841);
-const kSystemWideFont = 'PoorStory';
-const kSystemWideFont2 = 'Dongle-Light';
+const kSystemWideFont = 'NotoSansKR';
+const kSystemWideFont2 = 'NotoSansKR';
 
 Color kActiveIconColor(BuildContext context) {
   return Theme.of(context).colorScheme.primary;

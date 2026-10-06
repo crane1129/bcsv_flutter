@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bcsv_flutter_project/utilities/package_information.dart';
-import 'package:bcsv_flutter_project/screens/home_screen.dart';
+import 'package:bcsv_flutter_project/presentation/navigation/app_shell.dart';
 import 'package:bcsv_flutter_project/services/background_service.dart';
 import 'dart:developer';
 
@@ -75,7 +75,7 @@ class _SplashScreenState extends State<SplashScreen>
         Navigator.pushReplacement(
           context,
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => const MyHomePage(),
+            pageBuilder: (context, animation, secondaryAnimation) => const AppShell(),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(
                 opacity: animation,
@@ -94,7 +94,7 @@ class _SplashScreenState extends State<SplashScreen>
       if (mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const MyHomePage()),
+          MaterialPageRoute(builder: (_) => const AppShell()),
         );
       }
     }

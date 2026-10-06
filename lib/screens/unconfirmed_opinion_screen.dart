@@ -5,7 +5,6 @@ import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../components/appbar_header_text.dart';
-import '../utilities/constants.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
@@ -131,16 +130,16 @@ class _UnconfirmedOpinionsScreenState extends State<UnconfirmedOpinionsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha: 0.5),
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Container(
           margin: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: theme.colorScheme.shadow.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
+                color: theme.colorScheme.shadow.withValues(alpha: 0.1),
                 blurRadius: 8,
                 offset: Offset(0, 2),
               ),
@@ -148,7 +147,7 @@ class _UnconfirmedOpinionsScreenState extends State<UnconfirmedOpinionsScreen> {
           ),
           child: IconButton(
           icon: Icon(Icons.arrow_back_ios),
-          color: kNavBackButtonColor,
+          color: theme.colorScheme.primary,
           onPressed: () => Navigator.of(context).pop(),
         ),
         ).animate().fadeIn(delay: 200.ms).scale(begin: Offset(0.8, 0.8)),
@@ -302,7 +301,7 @@ class _UnconfirmedOpinionsScreenState extends State<UnconfirmedOpinionsScreen> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: theme.colorScheme.shadow.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: Offset(0, 10),
             ),
@@ -342,7 +341,7 @@ class _UnconfirmedOpinionsScreenState extends State<UnconfirmedOpinionsScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: theme.colorScheme.shadow.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: Offset(0, 10),
             ),
@@ -396,7 +395,7 @@ class _UnconfirmedOpinionsScreenState extends State<UnconfirmedOpinionsScreen> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: theme.colorScheme.shadow.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: Offset(0, 10),
             ),

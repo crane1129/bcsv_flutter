@@ -10,7 +10,6 @@ import 'package:bcsv_flutter_project/domain/entities/sermon_review.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/loading_shimmer.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/empty_state.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/error_state.dart';
-import 'package:bcsv_flutter_project/presentation/shared/widgets/offline_banner.dart';
 import 'package:bcsv_flutter_project/core/utils/endpoint_waiter.dart';
 import 'package:bcsv_flutter_project/services/api_endpoint.dart';
 import 'package:bcsv_flutter_project/services/background_service.dart';
@@ -69,16 +68,16 @@ class _SermonReviewScreenState extends ConsumerState<SermonReviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha: 0.5),
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: theme.colorScheme.shadow.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
+                color: theme.colorScheme.shadow.withValues(alpha: 0.1),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -86,7 +85,7 @@ class _SermonReviewScreenState extends ConsumerState<SermonReviewScreen> {
           ),
           child: IconButton(
             icon: const Icon(Icons.arrow_back_ios),
-            color: kNavBackButtonColor,
+            color: theme.colorScheme.primary,
             onPressed: () => Navigator.of(context).pop(),
           ),
         ).animate().fadeIn(delay: 200.ms).scale(begin: const Offset(0.8, 0.8)),
@@ -94,14 +93,6 @@ class _SermonReviewScreenState extends ConsumerState<SermonReviewScreen> {
           text1: AppLocalizations.of(context)!.sermonReview,
           text2: '',
         ).animate().fade().scale(duration: 500.ms),
-        actions: [
-          // Show offline indicator if using cached data
-          OfflineBanner(
-            isOffline: sermonReviewState.isOfflineData,
-            lastUpdated: sermonReviewState.lastUpdated,
-            style: OfflineBannerStyle.icon,
-          ),
-        ],
       ),
       body: Container(
         decoration: BoxDecoration(

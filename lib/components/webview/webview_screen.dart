@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:bcsv_flutter_project/components/webview/stack.dart';
-import 'package:bcsv_flutter_project/utilities/constants.dart';
 import 'package:bcsv_flutter_project/components/appbar_header_text.dart';
 
 
@@ -39,10 +38,11 @@ class _WebViewAppState extends State<WebViewApp> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha:0.5),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios),
-          color: kNavBackButtonColor,
+          color: Theme.of(context).colorScheme.primary,
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: AppBarHeaderText(text1: title1, text2: ''),

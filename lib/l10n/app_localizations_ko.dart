@@ -36,7 +36,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notification => '알림란';
 
   @override
-  String get servingTurn => '주일 당번 순서';
+  String get servingTurn => '봉사 순서';
 
   @override
   String get announcement => '주보 광고';
@@ -338,11 +338,409 @@ class AppLocalizationsKo extends AppLocalizations {
   String get staffMessageManagement => '메시지 관리';
 
   @override
-  String get staffMessageManagementSubtitle => '교회 메시지를 업로드하고 관리합니다';
+  String get staffMessageManagementSubtitle => '새소식 카드를 등록·수정·삭제하는 메뉴 노출';
 
   @override
-  String get staffOpinionReview => '건의 검토';
+  String get staffOpinionReview => '미확인 의견 검토';
 
   @override
-  String get staffOpinionReviewSubtitle => '제출된 건의 내용을 확인하고 승인합니다';
+  String get staffOpinionReviewSubtitle => '건의합니다에 새로 올라온 의견을 검토 메뉴에 노출';
+
+  @override
+  String get tabHome => '홈';
+
+  @override
+  String get tabWord => '말씀';
+
+  @override
+  String get tabNews => '소식';
+
+  @override
+  String get tabMore => '더보기';
+
+  @override
+  String get sectionQuickActions => '빠른 실행';
+
+  @override
+  String get yearKeyVerse => '표어말씀';
+
+  @override
+  String get moreTabSubtitle => '나의 활동 · 설정 · 정보';
+
+  @override
+  String get sectionMyActivity => '나의 활동';
+
+  @override
+  String get sectionSettings => '설정';
+
+  @override
+  String get sectionStaffOnly => '스텝 전용 메뉴';
+
+  @override
+  String get tagExternalBrowser => '외부 브라우저';
+
+  @override
+  String get newsTabSubtitle => '주간 공지 · 캠페인 · 실시간 예배';
+
+  @override
+  String get newMessageSubtitle => '교인등록 · 침례 신청 등 캠페인 배너';
+
+  @override
+  String get announcementSubtitle => '이번 주 예배 순서와 공지 (날짜별)';
+
+  @override
+  String get youtubeLiveSubtitle => '주일 예배 실시간 중계';
+
+  @override
+  String get sermonArchivesSubtitle => '지난 설교 영상 다시보기';
+
+  @override
+  String get tagInAppWebview => '인앱 웹뷰';
+
+  @override
+  String get wordTabSubtitle => '성경 본문 · 표어 · 검색';
+
+  @override
+  String get sectionSearch => '검색';
+
+  @override
+  String get keyVerseSubtitle => '표어말씀 · 교회의 비전과 방향';
+
+  @override
+  String get dailyBibleSubtitle => '매일성경 본문';
+
+  @override
+  String get sermonBibleTextSubtitle => '날짜별 설교 본문 아카이브';
+
+  @override
+  String get bibleSearchSubtitle => '책 · 장 · 절로 정확히 찾기';
+
+  @override
+  String get keywordSearchSubtitle => '단어 · 표현으로 자유롭게 찾기';
+
+  @override
+  String get onboardingTitle => '이름을 알려주세요';
+
+  @override
+  String get onboardingSubtitle => '이번 주 당번 정보를 맞춤으로 보여드립니다';
+
+  @override
+  String get onboardingSelectName => '이름 선택';
+
+  @override
+  String get onboardingSkip => '나중에 설정하기';
+
+  @override
+  String get onboardingConfirm => '확인';
+
+  @override
+  String get onboardingSearchHint => '이름 검색';
+
+  @override
+  String get onboardingNoMatch => '목록에 없으면 직접 입력해주세요';
+
+  @override
+  String get settingsMyName => '내 이름';
+
+  @override
+  String get settingsMyNameNotSet => '설정되지 않음';
+
+  @override
+  String get myServingDuty => '이번 주 나의 섬김';
+
+  @override
+  String get noServingDuty => '이번 주 배정된 당번이 없습니다';
+
+  @override
+  String get servingTabThisWeek => '이번 주';
+
+  @override
+  String get servingTabUpcoming => '다가오는 순서';
+
+  @override
+  String get servingMyTurnBadge => '내 순서';
+
+  @override
+  String get servingNoThisWeek => '이번 주 봉사 순서가 없습니다';
+
+  @override
+  String get servingNoUpcoming => '다가오는 봉사 순서가 없습니다';
+
+  @override
+  String get announcementPastSection => '지난 주보';
+
+  @override
+  String get announcementShowMore => '더보기';
+
+  @override
+  String get announcementContent => '광고내용';
+
+  @override
+  String get announcementPreacherLabel => '설교자';
+
+  @override
+  String get announcementPrayerLabel => '기도';
+
+  @override
+  String get settingsLanguageSection => '언어';
+
+  @override
+  String get settingsThemeSection => '테마';
+
+  @override
+  String get settingsThemeLight => '라이트 (Light)';
+
+  @override
+  String get settingsThemeLightDesc => '밝은 배경, 기본 테마';
+
+  @override
+  String get settingsThemeDark => '다크 (Dark)';
+
+  @override
+  String get settingsThemeDarkDesc => '어두운 배경, 야간 사용에 적합';
+
+  @override
+  String get settingsThemeSepia => '세피아 (Sepia)';
+
+  @override
+  String get settingsThemeSepiaDesc => '종이 질감의 차분한 톤, 장시간 읽기에 적합';
+
+  @override
+  String get settingsStaffSection => '스텝 옵션';
+
+  @override
+  String get settingsStaffFooter =>
+      '스텝 권한이 있는 계정에서만 이 섹션이 노출됩니다. 토글을 켜면 해당 메뉴가 더보기 탭에 나타납니다.';
+
+  @override
+  String get staffMessageUpload => '메시지 업로드';
+
+  @override
+  String get staffMessageUploadSubtitle => '새소식 카드를 직접 등록';
+
+  @override
+  String get newMessageScreenTitle => '새소식';
+
+  @override
+  String get newMessageScreenSubtitle => '교인등록 · 침례 신청 등 캠페인과 이벤트 소식을 안내해드립니다.';
+
+  @override
+  String get newMessageDetailButton => '자세히 보기';
+
+  @override
+  String get dailyBibleTodayInfo => '오늘이 최신 본문이라 \'다음\' 이동이 비활성 상태입니다.';
+
+  @override
+  String get dailyBibleFooterNote =>
+      '본문은 하루 한 본문(짧은 분량)으로 제공되어 카드 하나로 화면이 끝나므로, 뒤따르는 콘텐츠가 없어 \'제한 개수+더보기\' 없이 그대로 스크롤됩니다.';
+
+  @override
+  String get dailyBibleNoContent => '이 날짜에 해당하는 매일성경 본문이 없습니다.';
+
+  @override
+  String get keywordSearchScreenSubtitle => '책·장·절이 아닌 단어·표현으로 자유롭게 찾기';
+
+  @override
+  String get keywordSearchResultHeader => '검색 결과';
+
+  @override
+  String keywordSearchResultCount(int count) {
+    return '$count건';
+  }
+
+  @override
+  String get keywordSearchFooterNote =>
+      '특정 구절 번호를 알고 있다면 \'성경 검색\'에서 책·장·절로 바로 찾을 수 있어요.';
+
+  @override
+  String get keywordSearchNoResults => '검색 결과가 없습니다.';
+
+  @override
+  String get keywordSearchEmptyHint => '검색어를 입력해주세요';
+
+  @override
+  String get keywordSearchCopied => '클립보드에 복사되었습니다';
+
+  @override
+  String get offeringHeroTitle => '함께 드리는 헌금';
+
+  @override
+  String get offeringZelleInfo =>
+      'Zelle 앱(또는 은행 앱의 Zelle 기능)에서 아래 이메일 주소를 받는 사람으로 입력해 송금해주세요. 이메일을 누르면 복사됩니다.';
+
+  @override
+  String get offeringAccountSection => '헌금 계좌';
+
+  @override
+  String get offeringSundayTitle => '주일 헌금';
+
+  @override
+  String get offeringSundaySubtitle => '매 주일 예배 헌금';
+
+  @override
+  String get offeringBenevolenceTitle => '구제 헌금';
+
+  @override
+  String get offeringBenevolenceSubtitle => '이웃 돕기 · 특별 모금 (예: 재해 구제)';
+
+  @override
+  String get offeringFooterNote =>
+      '그 주의 특별 모금(예: 재해 구제)이 있을 경우, 주보 광고에서 별도로 안내해드립니다.';
+
+  @override
+  String get offeringCopied => '이메일 주소가 복사되었습니다';
+
+  @override
+  String get sermonTextScreenTitle => '설교 본문';
+
+  @override
+  String get sermonTextSearchHint => '설교 제목 또는 구절로 검색';
+
+  @override
+  String get sermonTextAllMonths => '전체';
+
+  @override
+  String sermonTextMonthSuffix(int month) {
+    return '$month월';
+  }
+
+  @override
+  String get sermonTextSunday => '(주일)';
+
+  @override
+  String get sermonTextFooterNote =>
+      '항목을 탭하면 설교 본문 전체와 Copy·PDF 기능을 제공하는 상세 화면으로 이동합니다.';
+
+  @override
+  String get sermonTextMainSection => '본문';
+
+  @override
+  String get sermonTextRefSection => '참고본문';
+
+  @override
+  String get sermonTextReviewSection => '말씀 Review';
+
+  @override
+  String get sermonTextCopied => '설교 본문이 복사되었습니다';
+
+  @override
+  String get bibleSearchScreenSubtitle => '책·장·절을 정확히 알 때, 지정해서 바로 찾기';
+
+  @override
+  String get bibleSearchBookHint => '책을 선택하세요';
+
+  @override
+  String get bibleSearchBookInfo =>
+      '책을 선택하지 않으면 이 자리에 옅은 회색으로 \"책을 선택하세요\"가 표시됩니다 — 선택된 값(진한 텍스트)과 두렷이 구분됩니다.';
+
+  @override
+  String get bibleSearchRangeSection => '범위 지정 (선택)';
+
+  @override
+  String get bibleSearchResultHeader => '검색 결과';
+
+  @override
+  String get bibleSearchStartChapter => '시작 장';
+
+  @override
+  String get bibleSearchStartVerse => '시작 절';
+
+  @override
+  String get bibleSearchEndChapter => '끝 장';
+
+  @override
+  String get bibleSearchEndVerse => '끝 절';
+
+  @override
+  String get opinionScreenTitle => '의견 보내기';
+
+  @override
+  String get opinionAnonymousTitle => '이름 없이도 제출할 수 있어요';
+
+  @override
+  String get opinionAnonymousDesc =>
+      '답장이 필요할 때만 아래에 이름과 이메일을 남겨주세요. 남기지 않으면 어떤 정보도 저장되지 않습니다.';
+
+  @override
+  String get opinionCategoryQuestion => '어떤 이야기인가요?';
+
+  @override
+  String get opinionCategorySuggestion => '제안';
+
+  @override
+  String get opinionCategoryPraise => '칭찬';
+
+  @override
+  String get opinionCategoryInquiry => '문의';
+
+  @override
+  String get opinionCategoryComplaint => '불편사항';
+
+  @override
+  String get opinionContentLabel => '내용 (필수)';
+
+  @override
+  String get opinionContentHint => '어떤 의견이든 편하게 남겨주세요...';
+
+  @override
+  String get opinionReplySection => '답장 받기 (선택)';
+
+  @override
+  String get opinionReplyHint => '비워두면 완전한 익명으로 제출돼요';
+
+  @override
+  String get opinionNameLabel => '이름 (선택)';
+
+  @override
+  String get opinionEmailLabel => '이메일 (선택)';
+
+  @override
+  String get opinionPhotoSection => '사진 첨부 (선택)';
+
+  @override
+  String get opinionPhotoSelect => '사진 선택하기';
+
+  @override
+  String get opinionHeicNote => 'HEIC 파일은 자동으로 JPEG 변환돼요';
+
+  @override
+  String get opinionExifNote => '사진에 포함된 위치·기기 정보(EXIF)는 서버 업로드 시 자동으로 제거돼요.';
+
+  @override
+  String get opinionSubmitError => '제출 실패. 다시 시도해주세요.';
+
+  @override
+  String get opinionImageRemoved => '이미지가 제거되었습니다';
+
+  @override
+  String get opinionFormTitle => '의견 작성';
+
+  @override
+  String get opinionCategoryLabel => '카테고리';
+
+  @override
+  String get opinionMessageLabel => '의견 (필수)';
+
+  @override
+  String get aboutAppNameLabel => '앱 이름';
+
+  @override
+  String get aboutPackageLabel => '패키지';
+
+  @override
+  String get aboutVersionLabel => '버전';
+
+  @override
+  String get aboutBuildLabel => '빌드';
+
+  @override
+  String get aboutDeveloperLabel => '개발자';
+
+  @override
+  String get aboutCheckUpdate => '업데이트 확인';
+
+  @override
+  String keyVerseNoData(int year) {
+    return '$year년 표어말씀이 없습니다';
+  }
 }

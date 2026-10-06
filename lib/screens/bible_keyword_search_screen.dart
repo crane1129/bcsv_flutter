@@ -1,1164 +1,382 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:bcsv_flutter_project/components/appbar_header_text.dart';
-import 'package:bcsv_flutter_project/utilities/constants.dart';
-import 'package:bcsv_flutter_project/services/bible_database_service.dart';
-import 'package:overlay_support/overlay_support.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:developer';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
+import 'package:bcsv_flutter_project/services/bible_database_service.dart';
+import 'package:bcsv_flutter_project/presentation/shared/widgets/glass_card.dart';
+import 'package:bcsv_flutter_project/presentation/shared/widgets/section_header.dart';
 
 class BibleKeywordSearchScreen extends StatefulWidget {
   const BibleKeywordSearchScreen({super.key});
 
   @override
-  _BibleKeywordSearchScreenState createState() => _BibleKeywordSearchScreenState();
+  State<BibleKeywordSearchScreen> createState() =>
+      _BibleKeywordSearchScreenState();
 }
 
 class _BibleKeywordSearchScreenState extends State<BibleKeywordSearchScreen> {
-  bool isLoading = false;
-  Set<int> selectedIndexes = {};
+  final _keywordCtrl = TextEditingController();
+  bool _isLoading = false;
+  List<Map<String, dynamic>> _results = [];
+  String _searchedKeyword = '';
 
   @override
-  void initState() {
-    super.initState();
+  void dispose() {
+    _keywordCtrl.dispose();
+    super.dispose();
   }
 
-  // Text input controller
-  final keywordCtrl = TextEditingController();
-  double _fontSize = 16.0;
+  Future<void> _searchKeyword() async {
+    FocusScope.of(context).unfocus();
+    final keyword = _keywordCtrl.text.trim();
+    if (keyword.isEmpty) return;
 
-  // Verse results
-  List<Map<String, dynamic>> results = [];
+    setState(() {
+      _isLoading = true;
+      _results = [];
+      _searchedKeyword = keyword;
+    });
+
+    try {
+      final searchResults =
+          await BibleDatabaseService().searchByKeyword(keyword);
+      if (mounted) {
+        setState(() {
+          _results = List<Map<String, dynamic>>.from(searchResults);
+        });
+      }
+    } catch (_) {
+      // search failed silently — results stay empty
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _copyVerse(Map<String, dynamic> verse) {
+    final text = '${verse['book']} ${verse['chapterVerse']} — ${verse['text']}';
+    Clipboard.setData(ClipboardData(text: text));
+    if (mounted) {
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.keywordSearchCopied),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha: 0.5),
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: Container(
-          margin: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 8,
-                offset: Offset(0, 2),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: theme.colorScheme.onSurface, size: 20),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.keywordSearch,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
               ),
-            ],
-          ),
-          child: IconButton(
-            icon: Icon(Icons.arrow_back_ios),
-            color: kNavBackButtonColor,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ).animate().fadeIn(delay: 200.ms).scale(begin: Offset(0.8, 0.8)),
-        title: AppBarHeaderText(
-          text1: 'Keyword Search',
-          text2: '',
-        ).animate().fade().scale(duration: 500.ms),
-        actions: [
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            Text(
+              l10n.keywordSearchScreenSubtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+            ),
+          ],
+        ),
+        centerTitle: false,
+        toolbarHeight: 64,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
               children: [
-                IconButton(
-                  icon: Icon(Icons.text_increase_rounded),
-                  color: theme.colorScheme.primary,
-                  onPressed: () {
-                    setState(() {
-                      _fontSize = (_fontSize + 2).clamp(10.0, 30.0);
-                    });
-                  },
-                  tooltip: 'Increase Font Size',
+                TextField(
+                  controller: _keywordCtrl,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _searchKeyword(),
+                  decoration: InputDecoration(
+                    prefixIcon: Icon(Icons.search,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.4)),
+                    suffixIcon: _keywordCtrl.text.isNotEmpty
+                        ? IconButton(
+                            icon: Icon(Icons.close,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.4),
+                                size: 20),
+                            onPressed: () {
+                              _keywordCtrl.clear();
+                              setState(() {});
+                            },
+                          )
+                        : null,
+                    hintText: l10n.keywordSearchEmptyHint,
+                    hintStyle: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.35),
+                    ),
+                    filled: true,
+                    fillColor: theme.colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.3),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.08),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.primary,
+                        width: 1.5,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                  ),
+                  onChanged: (_) => setState(() {}),
                 ),
-                Container(
-                  width: 1,
-                  height: 20,
-                  color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                ),
-                IconButton(
-                  icon: Icon(Icons.text_decrease_rounded),
-                  color: theme.colorScheme.primary,
-                  onPressed: () {
-                    setState(() {
-                      _fontSize = (_fontSize - 2).clamp(10.0, 30.0);
-                    });
-                  },
-                  tooltip: 'Decrease Font Size',
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _isLoading ? null : _searchKeyword,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: _isLoading
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          )
+                        : Text(
+                            l10n.search,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: theme.colorScheme.onPrimary,
+                            ),
+                          ),
+                  ),
                 ),
               ],
             ),
-          ).animate().fadeIn(delay: 400.ms),
+          ),
+          if (_results.isNotEmpty || (_searchedKeyword.isNotEmpty && !_isLoading))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+              child: Row(
+                children: [
+                  SectionHeader(
+                    title: l10n.keywordSearchResultHeader,
+                    padding: EdgeInsets.zero,
+                  ),
+                  const Spacer(),
+                  Text(
+                    l10n.keywordSearchResultCount(_results.length),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.5),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _results.isEmpty && _searchedKeyword.isNotEmpty && !_isLoading
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.search_off_outlined,
+                            size: 48,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.25)),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.keywordSearchNoResults,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: _results.length + (_results.isNotEmpty ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == _results.length) {
+                        return _buildFooterNote(theme, l10n);
+                      }
+                      return _buildResultCard(
+                              theme, _results[index], index)
+                          .animate()
+                          .fadeIn(delay: (index.clamp(0, 10) * 50).ms);
+                    },
+                  ),
+          ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              theme.colorScheme.surface,
-              theme.colorScheme.surface.withValues(alpha: 0.95),
-              theme.colorScheme.surface.withValues(alpha: 0.9),
-            ],
-            stops: [0.0, 0.7, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              // Main content with modern design
-              CustomScrollView(
-                  physics: AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Container(
-                        padding: EdgeInsets.fromLTRB(16, 24, 16, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Modern search form section
-                            Container(
-                              margin: EdgeInsets.only(bottom: 24),
-                              padding: EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    theme.colorScheme.primaryContainer
-                                        .withValues(alpha: 0.1),
-                                    theme.colorScheme.surface,
-                                    theme.colorScheme.secondaryContainer
-                                        .withValues(alpha: 0.05),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: theme.colorScheme.outline
-                                      .withValues(alpha: 0.1),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: theme.colorScheme.primary
-                                        .withValues(alpha: 0.08),
-                                    blurRadius: 16,
-                                    offset: Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Header with search icon
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.all(12),
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.primary
-                                              .withValues(alpha: 0.1),
-                                          borderRadius:
-                                              BorderRadius.circular(16),
-                                        ),
-                                        child: Icon(
-                                          Icons.manage_search_rounded,
-                                          size: 24,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                      ),
-                                      SizedBox(width: 16),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              AppLocalizations.of(context)!.keywordSearch,
-                                              style: theme.textTheme.titleLarge
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                color:
-                                                    theme.colorScheme.onSurface,
-                                              ),
-                                            ),
-                                            SizedBox(height: 4),
-                                            Text(
-                                              'Search Bible verses by keyword',
-                                              style: theme.textTheme.bodyMedium
-                                                  ?.copyWith(
-                                                color: theme
-                                                    .colorScheme.onSurface
-                                                    .withValues(alpha: 0.7),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      // Font size indicator
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: theme
-                                              .colorScheme.primaryContainer
-                                              .withValues(alpha: 0.3),
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          '${_fontSize.toInt()}pt',
-                                          style: theme.textTheme.labelSmall
-                                              ?.copyWith(
-                                            color: theme.colorScheme.primary,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: 24),
+    );
+  }
 
-                                  // Keyword input field with modern styling
-                                  Container(
-                                    padding: EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.surface
-                                          .withValues(alpha: 0.7),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: theme.colorScheme.outline
-                                            .withValues(alpha: 0.1),
-                                      ),
-                                    ),
-                                    child: TextField(
-                                      controller: keywordCtrl,
-                                      style: kBodyTextStyle(context),
-                                      decoration: InputDecoration(
-                                        labelText: 'Enter keyword to search',
-                                        hintText: 'e.g., love, hope, faith, peace...',
-                                        labelStyle: TextStyle(
-                                          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                        hintStyle: TextStyle(
-                                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                          fontSize: 12,
-                                        ),
-                                        prefixIcon: Icon(
-                                          Icons.search_rounded,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(8),
-                                          borderSide: BorderSide(
-                                            color: theme.colorScheme.outline.withValues(alpha: 0.3),
-                                          ),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(8),
-                                          borderSide: BorderSide(
-                                            color: theme.colorScheme.primary,
-                                            width: 2,
-                                          ),
-                                        ),
-                                        filled: true,
-                                        fillColor: theme.colorScheme.surface.withValues(alpha: 0.8),
-                                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                                      ),
-                                      onSubmitted: (_) => searchKeyword(),
-                                    ),
-                                  ),
-                                  SizedBox(height: 20),
+  Widget _buildResultCard(
+      ThemeData theme, Map<String, dynamic> verse, int index) {
+    final book = verse['book'] as String? ?? '';
+    final chapterVerse = verse['chapterVerse'] as String? ?? '';
+    final text = verse['text'] as String? ?? '';
+    final reference = '$book $chapterVerse';
 
-                                  // Modern search button
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: isLoading
-                                            ? theme.colorScheme.primary
-                                                .withValues(alpha: 0.5)
-                                            : theme.colorScheme.primary,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: theme.colorScheme.primary
-                                                .withValues(alpha: 0.3),
-                                            blurRadius: 8,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Material(
-                                        color: Colors.transparent,
-                                        child: InkWell(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          onTap: isLoading ? null : searchKeyword,
-                                          child: Padding(
-                                            padding: EdgeInsets.symmetric(
-                                                vertical: 16, horizontal: 20),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                if (isLoading) ...[
-                                                  SizedBox(
-                                                    width: 20,
-                                                    height: 20,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      valueColor:
-                                                          AlwaysStoppedAnimation<
-                                                              Color>(
-                                                        theme.colorScheme
-                                                            .onPrimary,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 12),
-                                                ] else ...[
-                                                  Icon(
-                                                    Icons.search_rounded,
-                                                    color: theme
-                                                        .colorScheme.onPrimary,
-                                                    size: 20,
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                ],
-                                                Text(
-                                                  isLoading
-                                                      ? 'Searching...'
-                                                      : AppLocalizations.of(context)!.search,
-                                                  style: theme
-                                                      .textTheme.titleMedium
-                                                      ?.copyWith(
-                                                    color: theme
-                                                        .colorScheme.onPrimary,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                                .animate()
-                                .fadeIn(duration: 600.ms)
-                                .slideY(begin: -0.2, end: 0),
-
-                            // Modern Search Results section
-                            if (results.isNotEmpty ||
-                                selectedIndexes.isNotEmpty)
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: theme.colorScheme.outline
-                                        .withValues(alpha: 0.1),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: theme.colorScheme.shadow
-                                          .withValues(alpha: 0.08),
-                                      blurRadius: 12,
-                                      offset: Offset(0, 4),
-                                      spreadRadius: 0,
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Results header
-                                    Container(
-                                      padding: EdgeInsets.all(20),
-                                      decoration: BoxDecoration(
-                                        color: theme
-                                            .colorScheme.secondaryContainer
-                                            .withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(20),
-                                          topRight: Radius.circular(20),
-                                        ),
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: theme.colorScheme.outline
-                                                .withValues(alpha: 0.08),
-                                          ),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: theme.colorScheme.secondary
-                                                  .withValues(alpha: 0.1),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Icon(
-                                              Icons.list_alt_rounded,
-                                              size: 20,
-                                              color:
-                                                  theme.colorScheme.secondary,
-                                            ),
-                                          ),
-                                          SizedBox(width: 12),
-                                          Expanded(
-                                            child: Text(
-                                              results.isEmpty
-                                                  ? 'No Results'
-                                                  : 'Search Results (${results.length})',
-                                              style: theme.textTheme.titleMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                color:
-                                                    theme.colorScheme.onSurface,
-                                              ),
-                                            ),
-                                          ),
-                                          if (selectedIndexes.isNotEmpty)
-                                            Container(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: theme.colorScheme.primary
-                                                    .withValues(alpha: 0.1),
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              child: Text(
-                                                '${selectedIndexes.length} selected',
-                                                style: theme
-                                                    .textTheme.labelSmall
-                                                    ?.copyWith(
-                                                  color:
-                                                      theme.colorScheme.primary,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-
-                                    // Results content
-                                    Container(
-                                      padding: EdgeInsets.all(20),
-                                      child: Column(
-                                        children: [
-                                          if (results.isEmpty)
-                                            Container(
-                                              width: double.infinity,
-                                              padding: EdgeInsets.all(32),
-                                              child: Column(
-                                                children: [
-                                                  Icon(
-                                                    Icons.search_off_rounded,
-                                                    size: 48,
-                                                    color: theme
-                                                        .colorScheme.onSurface
-                                                        .withValues(alpha: 0.3),
-                                                  ),
-                                                  SizedBox(height: 16),
-                                                  Text(
-                                                    'No results found for your keyword',
-                                                    style: kBodyTextStyle(
-                                                            context,
-                                                            fontSize: _fontSize)
-                                                        .copyWith(
-                                                      color: theme
-                                                          .colorScheme.onSurface
-                                                          .withValues(
-                                                              alpha: 0.6),
-                                                    ),
-                                                    textAlign: TextAlign.center,
-                                                  ),
-                                                ],
-                                              ),
-                                            )
-                                          else
-                                            ...results
-                                                .asMap()
-                                                .entries
-                                                .map((entry) {
-                                              final i = entry.key;
-                                              final verse = entry.value;
-                                              final isSelected =
-                                                  selectedIndexes.contains(i);
-
-                                              return Container(
-                                                margin:
-                                                    EdgeInsets.only(bottom: 8),
-                                                decoration: BoxDecoration(
-                                                  color: isSelected
-                                                      ? theme
-                                                          .colorScheme.primary
-                                                          .withValues(
-                                                              alpha: 0.1)
-                                                      : theme
-                                                          .colorScheme.surface
-                                                          .withValues(
-                                                              alpha: 0.5),
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  border: Border.all(
-                                                    color: isSelected
-                                                        ? theme
-                                                            .colorScheme.primary
-                                                            .withValues(
-                                                                alpha: 0.3)
-                                                        : theme
-                                                            .colorScheme.outline
-                                                            .withValues(
-                                                                alpha: 0.1),
-                                                  ),
-                                                ),
-                                                child: Material(
-                                                  color: Colors.transparent,
-                                                  child: InkWell(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                    onTap: () {
-                                                      setState(() {
-                                                        if (isSelected) {
-                                                          selectedIndexes
-                                                              .remove(i);
-                                                        } else {
-                                                          selectedIndexes
-                                                              .add(i);
-                                                        }
-                                                      });
-                                                    },
-                                                    onLongPress: () {
-                                                      setState(() {
-                                                        selectedIndexes.add(i);
-                                                      });
-                                                    },
-                                                    child: Container(
-                                                      padding:
-                                                          EdgeInsets.all(16),
-                                                      child: Row(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          Container(
-                                                            padding: EdgeInsets
-                                                                .symmetric(
-                                                                    horizontal:
-                                                                        8,
-                                                                    vertical:
-                                                                        4),
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              color: theme
-                                                                  .colorScheme
-                                                                  .primary
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.1),
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          6),
-                                                            ),
-                                                            child: Text(
-                                                              '${verse['chapterVerse']}',
-                                                              style: TextStyle(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                fontSize:
-                                                                    _fontSize -
-                                                                        2,
-                                                                color: theme
-                                                                    .colorScheme
-                                                                    .primary,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          SizedBox(width: 12),
-                                                          Expanded(
-                                                            child: Text(
-                                                              verse['text'],
-                                                              style: TextStyle(
-                                                                fontSize:
-                                                                    _fontSize,
-                                                                color: theme
-                                                                    .colorScheme
-                                                                    .onSurface,
-                                                                height: 1.5,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          if (isSelected)
-                                                            Container(
-                                                              margin: EdgeInsets
-                                                                  .only(
-                                                                      left: 8),
-                                                              padding:
-                                                                  EdgeInsets
-                                                                      .all(4),
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: theme
-                                                                    .colorScheme
-                                                                    .primary,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            6),
-                                                              ),
-                                                              child: Icon(
-                                                                Icons.check,
-                                                                size: 16,
-                                                                color: theme
-                                                                    .colorScheme
-                                                                    .onPrimary,
-                                                              ),
-                                                            ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              )
-                                                  .animate()
-                                                  .fadeIn(
-                                                      delay: (i * 50).ms,
-                                                      duration: 400.ms)
-                                                  .slideX(begin: 0.3, end: 0);
-                                            }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                                  .animate()
-                                  .fadeIn(delay: 800.ms, duration: 600.ms)
-                                  .slideY(begin: 0.3, end: 0),
-
-                            // Modern action buttons section
-                            if (selectedIndexes.isNotEmpty ||
-                                results.isNotEmpty)
-                              Container(
-                                margin: EdgeInsets.only(top: 16),
-                                padding: EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: theme.colorScheme.outline
-                                        .withValues(alpha: 0.1),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: theme.colorScheme.shadow
-                                          .withValues(alpha: 0.06),
-                                      blurRadius: 8,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: [
-                                    if (selectedIndexes.isNotEmpty) ...[
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    theme.colorScheme.primary,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: theme
-                                                        .colorScheme.primary
-                                                        .withValues(alpha: 0.3),
-                                                    blurRadius: 6,
-                                                    offset: Offset(0, 2),
-                                                  ),
-                                                ],
-                                              ),
-                                              child: Material(
-                                                color: Colors.transparent,
-                                                child: InkWell(
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  onTap: copySelectedVerses,
-                                                  child: Padding(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            vertical: 12,
-                                                            horizontal: 16),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        Icon(
-                                                          Icons.copy_rounded,
-                                                          color: theme
-                                                              .colorScheme
-                                                              .onPrimary,
-                                                          size: 18,
-                                                        ),
-                                                        SizedBox(width: 6),
-                                                        Flexible(
-                                                          child: Text(
-                                                            'Copy (${selectedIndexes.length})',
-                                                            style: theme
-                                                                .textTheme
-                                                                .labelLarge
-                                                                ?.copyWith(
-                                                              color: theme
-                                                                  .colorScheme
-                                                                  .onPrimary,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                            ),
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(width: 12),
-                                          Expanded(
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                border: Border.all(
-                                                  color: theme
-                                                      .colorScheme.outline
-                                                      .withValues(alpha: 0.3),
-                                                ),
-                                              ),
-                                              child: Material(
-                                                color: Colors.transparent,
-                                                child: InkWell(
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedIndexes.clear();
-                                                    });
-                                                  },
-                                                  child: Padding(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            vertical: 12,
-                                                            horizontal: 16),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        Icon(
-                                                          Icons.clear_rounded,
-                                                          color: theme
-                                                              .colorScheme
-                                                              .onSurface,
-                                                          size: 18,
-                                                        ),
-                                                        SizedBox(width: 6),
-                                                        Flexible(
-                                                          child: Text(
-                                                            'Clear',
-                                                            style: theme
-                                                                .textTheme
-                                                                .labelLarge
-                                                                ?.copyWith(
-                                                              color: theme
-                                                                  .colorScheme
-                                                                  .onSurface,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                            ),
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      if (results.isNotEmpty)
-                                        SizedBox(height: 12),
-                                    ],
-                                    if (results.isNotEmpty)
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: theme.colorScheme.secondary,
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: theme
-                                                    .colorScheme.secondary
-                                                    .withValues(alpha: 0.3),
-                                                blurRadius: 6,
-                                                offset: Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Material(
-                                            color: Colors.transparent,
-                                            child: InkWell(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              onTap: copyAllResults,
-                                              child: Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 14,
-                                                    horizontal: 20),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Icon(
-                                                      Icons.copy_all_rounded,
-                                                      color: theme.colorScheme
-                                                          .onSecondary,
-                                                      size: 20,
-                                                    ),
-                                                    SizedBox(width: 8),
-                                                    Flexible(
-                                                      child: Text(
-                                                        'Copy All (${results.length})',
-                                                        style: theme.textTheme
-                                                            .titleMedium
-                                                            ?.copyWith(
-                                                          color: theme
-                                                              .colorScheme
-                                                              .onSecondary,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              )
-                                  .animate()
-                                  .fadeIn(delay: 1000.ms, duration: 500.ms)
-                                  .slideY(begin: 0.3, end: 0),
-
-                            SizedBox(height: 24),
-                          ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GlassCard(
+        borderRadius: BorderRadius.circular(14),
+        padding: EdgeInsets.zero,
+        child: InkWell(
+          onTap: () => _copyVerse(verse),
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        reference,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
                     ),
+                    Icon(Icons.chevron_right,
+                        size: 20,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.3)),
                   ],
                 ),
-
-              // Modern loading overlay
-              if (isLoading)
-                Container(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  child: Center(
-                    child: Container(
-                      padding: EdgeInsets.all(32),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
-                            blurRadius: 20,
-                            offset: Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            height: 60,
-                            width: 60,
-                            child: SpinKitFadingCube(
-                              itemBuilder: (BuildContext context, int index) {
-                                return DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primary
-                                        .withValues(alpha: 0.6),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          Text(
-                            'Searching for keyword...',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+                const SizedBox(height: 6),
+                _buildHighlightedText(theme, text, _searchedKeyword),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  void copyAllResults() {
-    if (results.isEmpty) return;
-
-    final buffer = StringBuffer();
-    for (var verse in results) {
-      buffer.writeln(
-          '${verse['book']} ${verse['chapterVerse']} — ${verse['text']}');
-    }
-
-    Clipboard.setData(ClipboardData(text: buffer.toString())).then((_) {
-      log('✅ Copied ${results.length} verses to clipboard');
-
-      if (mounted) {
-        showSimpleNotification(
-          Text(
-            '📋 Copied ${results.length} verses to clipboard',
-            style: TextStyle(color: Colors.white),
-          ),
-          leading: Container(
-            padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.check_rounded,
-              color: Colors.white,
-              size: 16,
-            ),
-          ),
-          background: Colors.green,
-          elevation: 8,
-          duration: Duration(seconds: 3),
-        );
-      }
-    }).catchError((error) {
-      log('❌ Failed to copy verses: $error');
-
-      if (mounted) {
-        showSimpleNotification(
-          Text(
-            'Failed to copy verses',
-            style: TextStyle(color: Colors.white),
-          ),
-          leading: Icon(Icons.error_rounded, color: Colors.white),
-          background: Colors.red,
-          elevation: 8,
-        );
-      }
-    });
-  }
-
-  void copySelectedVerses() {
-    if (selectedIndexes.isEmpty) return;
-
-    final buffer = StringBuffer();
-    final sortedIndexes = selectedIndexes.toList()..sort();
-    final selectedVerseCount = selectedIndexes.length;
-
-    for (var i in sortedIndexes) {
-      final verse = results[i];
-      buffer.writeln(
-          '${verse['book']} ${verse['chapterVerse']} — ${verse['text']}');
-    }
-
-    Clipboard.setData(ClipboardData(text: buffer.toString())).then((_) {
-      log('✅ Copied $selectedVerseCount selected verses to clipboard');
-
-      if (mounted) {
-        showSimpleNotification(
-          Text(
-            '📋 Copied $selectedVerseCount selected verse${selectedVerseCount > 1 ? 's' : ''} to clipboard',
-            style: TextStyle(color: Colors.white),
-          ),
-          leading: Container(
-            padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.check_rounded,
-              color: Colors.white,
-              size: 16,
-            ),
-          ),
-          background: Colors.blue,
-          elevation: 8,
-          duration: Duration(seconds: 3),
-        );
-
-        setState(() => selectedIndexes.clear());
-      }
-    }).catchError((error) {
-      log('❌ Failed to copy selected verses: $error');
-
-      if (mounted) {
-        showSimpleNotification(
-          Text(
-            'Failed to copy selected verses',
-            style: TextStyle(color: Colors.white),
-          ),
-          leading: Icon(Icons.error_rounded, color: Colors.white),
-          background: Colors.red,
-          elevation: 8,
-        );
-      }
-    });
-  }
-
-  Future<void> searchKeyword() async {
-    FocusScope.of(context).unfocus(); // Hide the keyboard
-
-    final keyword = keywordCtrl.text.trim();
-
+  Widget _buildHighlightedText(
+      ThemeData theme, String text, String keyword) {
     if (keyword.isEmpty) {
-      if (mounted) {
-        showSimpleNotification(
-          Text(
-            '⚠️ Please enter a keyword to search',
-            style: TextStyle(color: Colors.white),
-          ),
-          leading: Icon(Icons.warning_rounded, color: Colors.white),
-          background: Colors.orange,
-          elevation: 8,
-        );
-      }
-      return;
-    }
-
-    // Start loading
-    setState(() {
-      isLoading = true;
-      results = [];
-      selectedIndexes.clear();
-    });
-
-    log('🔍 Searching bible for keyword: $keyword');
-
-    try {
-      final searchResults = await BibleDatabaseService().searchByKeyword(keyword);
-
-      setState(() {
-        results = List<Map<String, dynamic>>.from(searchResults);
-      });
-
-      log('✅ Bible keyword search completed: ${results.length} results found');
-
-      if (mounted) {
-        showSimpleNotification(
-          Text(
-            '✅ Found ${results.length} verses containing "$keyword"',
-            style: TextStyle(color: Colors.white),
-          ),
-          leading: Container(
-            padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.check_rounded,
-              color: Colors.white,
-              size: 16,
-            ),
-          ),
-          background: Colors.green,
-          elevation: 8,
-          duration: Duration(seconds: 3),
-        );
-      }
-    } catch (e) {
-      log("❌ Bible keyword search exception: $e");
-
-      if (!mounted) return;
-
-      showSimpleNotification(
-        const Text('⚠️ 검색 중 오류가 발생했습니다.', style: TextStyle(color: Colors.white)),
-        leading: const Icon(Icons.warning_rounded, color: Colors.white),
-        background: Colors.red,
-        elevation: 8,
+      return Text(
+        text,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+          height: 1.5,
+        ),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
     }
+
+    final lowerText = text.toLowerCase();
+    final lowerKeyword = keyword.toLowerCase();
+    final spans = <TextSpan>[];
+    int start = 0;
+
+    while (true) {
+      final idx = lowerText.indexOf(lowerKeyword, start);
+      if (idx == -1) {
+        spans.add(TextSpan(text: text.substring(start)));
+        break;
+      }
+      if (idx > start) {
+        spans.add(TextSpan(text: text.substring(start, idx)));
+      }
+      spans.add(TextSpan(
+        text: text.substring(idx, idx + keyword.length),
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ));
+      start = idx + keyword.length;
+    }
+
+    return RichText(
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      text: TextSpan(
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+          height: 1.5,
+        ),
+        children: spans,
+      ),
+    );
   }
-} 
+
+  Widget _buildFooterNote(ThemeData theme, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline,
+              size: 14,
+              color:
+                  theme.colorScheme.onSurface.withValues(alpha: 0.4)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              l10n.keywordSearchFooterNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface
+                    .withValues(alpha: 0.4),
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

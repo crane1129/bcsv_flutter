@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// description
   ///
   /// In en, this message translates to:
-  /// **'Serving Turn'**
+  /// **'Serving Schedule'**
   String get servingTurn;
 
   /// description
@@ -740,29 +740,797 @@ abstract class AppLocalizations {
   /// **'Staff authentication required'**
   String get staffOptionsSubtitle;
 
-  /// Title for staff message management toggle
+  /// Title for staff message manage toggle
   ///
   /// In en, this message translates to:
-  /// **'Message Management'**
+  /// **'Manage Messages'**
   String get staffMessageManagement;
 
-  /// Subtitle for staff message management toggle
+  /// Subtitle for staff message manage toggle
   ///
   /// In en, this message translates to:
-  /// **'Upload & manage church messages'**
+  /// **'Show menu for uploading, editing and deleting message cards'**
   String get staffMessageManagementSubtitle;
 
   /// Title for staff opinion review toggle
   ///
   /// In en, this message translates to:
-  /// **'Opinion Review'**
+  /// **'Unconfirmed Opinion Review'**
   String get staffOpinionReview;
 
   /// Subtitle for staff opinion review toggle
   ///
   /// In en, this message translates to:
-  /// **'View & confirm submitted opinions'**
+  /// **'Show menu for reviewing newly submitted opinions'**
   String get staffOpinionReviewSubtitle;
+
+  /// Bottom tab label for Home
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// Bottom tab label for Bible/Word
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get tabWord;
+
+  /// Bottom tab label for News
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get tabNews;
+
+  /// Bottom tab label for More
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// Section header for home quick action tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get sectionQuickActions;
+
+  /// Section header for yearly key verse card
+  ///
+  /// In en, this message translates to:
+  /// **'Key Verse'**
+  String get yearKeyVerse;
+
+  /// Subtitle for the More tab header
+  ///
+  /// In en, this message translates to:
+  /// **'My activity · Settings · Info'**
+  String get moreTabSubtitle;
+
+  /// Section header for activity items on More tab
+  ///
+  /// In en, this message translates to:
+  /// **'My Activity'**
+  String get sectionMyActivity;
+
+  /// Section header for settings items on More tab
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get sectionSettings;
+
+  /// Section header for staff-only items on More tab
+  ///
+  /// In en, this message translates to:
+  /// **'Staff only'**
+  String get sectionStaffOnly;
+
+  /// Tag label for items that open in external browser
+  ///
+  /// In en, this message translates to:
+  /// **'External browser'**
+  String get tagExternalBrowser;
+
+  /// Subtitle for the News tab header
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly bulletins · Campaigns · Live worship'**
+  String get newsTabSubtitle;
+
+  /// Subtitle for new message menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Registration · Baptism and campaign banners'**
+  String get newMessageSubtitle;
+
+  /// Subtitle for announcement menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly worship order and notices (by date)'**
+  String get announcementSubtitle;
+
+  /// Subtitle for YouTube Live menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Live Sunday worship streaming'**
+  String get youtubeLiveSubtitle;
+
+  /// Subtitle for sermon archives menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Watch past sermon videos'**
+  String get sermonArchivesSubtitle;
+
+  /// Tag label for items that open in webview
+  ///
+  /// In en, this message translates to:
+  /// **'In-app webview'**
+  String get tagInAppWebview;
+
+  /// Subtitle for the Word tab header
+  ///
+  /// In en, this message translates to:
+  /// **'Bible text · Key verse · Search'**
+  String get wordTabSubtitle;
+
+  /// Section header for search items on Word tab
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get sectionSearch;
+
+  /// Subtitle for key verse menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Key verse · Church vision & direction'**
+  String get keyVerseSubtitle;
+
+  /// Subtitle for daily Bible menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Bible text'**
+  String get dailyBibleSubtitle;
+
+  /// Subtitle for sermon Bible text menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Sermon text archive by date'**
+  String get sermonBibleTextSubtitle;
+
+  /// Subtitle for Bible search menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Find by book · chapter · verse'**
+  String get bibleSearchSubtitle;
+
+  /// Subtitle for keyword search menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Search by word or phrase'**
+  String get keywordSearchSubtitle;
+
+  /// Title for name onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your name?'**
+  String get onboardingTitle;
+
+  /// Subtitle for name onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll show your weekly serving schedule'**
+  String get onboardingSubtitle;
+
+  /// Label for name selection
+  ///
+  /// In en, this message translates to:
+  /// **'Select your name'**
+  String get onboardingSelectName;
+
+  /// Skip button on onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later'**
+  String get onboardingSkip;
+
+  /// Confirm button on onboarding
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get onboardingConfirm;
+
+  /// Search hint for name list
+  ///
+  /// In en, this message translates to:
+  /// **'Search name'**
+  String get onboardingSearchHint;
+
+  /// Help text when name not found in list
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the list? Type your name manually'**
+  String get onboardingNoMatch;
+
+  /// Settings label for user name
+  ///
+  /// In en, this message translates to:
+  /// **'My Name'**
+  String get settingsMyName;
+
+  /// Placeholder when no name is set
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsMyNameNotSet;
+
+  /// Home card title for serving duty
+  ///
+  /// In en, this message translates to:
+  /// **'My Serving Duty'**
+  String get myServingDuty;
+
+  /// Message when user has no serving duty
+  ///
+  /// In en, this message translates to:
+  /// **'No serving duty this week'**
+  String get noServingDuty;
+
+  /// Tab label for this week serving turn
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get servingTabThisWeek;
+
+  /// Tab label for upcoming serving turns
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get servingTabUpcoming;
+
+  /// Badge label for user's serving turn
+  ///
+  /// In en, this message translates to:
+  /// **'My Turn'**
+  String get servingMyTurnBadge;
+
+  /// Empty state for this week tab
+  ///
+  /// In en, this message translates to:
+  /// **'No serving schedule this week'**
+  String get servingNoThisWeek;
+
+  /// Empty state for upcoming tab
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming serving schedule'**
+  String get servingNoUpcoming;
+
+  /// Section header for past bulletins
+  ///
+  /// In en, this message translates to:
+  /// **'Past Bulletins'**
+  String get announcementPastSection;
+
+  /// Button to show more announcement content
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get announcementShowMore;
+
+  /// Section header for announcement content
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get announcementContent;
+
+  /// Label for preacher in announcement card
+  ///
+  /// In en, this message translates to:
+  /// **'Preacher'**
+  String get announcementPreacherLabel;
+
+  /// Label for prayer in announcement card
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get announcementPrayerLabel;
+
+  /// Section header for language setting
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageSection;
+
+  /// Section header for theme setting
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsThemeSection;
+
+  /// Light theme option label
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// Light theme option description
+  ///
+  /// In en, this message translates to:
+  /// **'Bright background, default theme'**
+  String get settingsThemeLightDesc;
+
+  /// Dark theme option label
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Dark theme option description
+  ///
+  /// In en, this message translates to:
+  /// **'Dark background, suitable for night use'**
+  String get settingsThemeDarkDesc;
+
+  /// Sepia theme option label
+  ///
+  /// In en, this message translates to:
+  /// **'Sepia'**
+  String get settingsThemeSepia;
+
+  /// Sepia theme option description
+  ///
+  /// In en, this message translates to:
+  /// **'Paper-toned warmth, ideal for extended reading'**
+  String get settingsThemeSepiaDesc;
+
+  /// Section header for staff options
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Options'**
+  String get settingsStaffSection;
+
+  /// Footer note for staff options section
+  ///
+  /// In en, this message translates to:
+  /// **'This section is only visible for staff accounts. Turning on a toggle will show the menu in the More tab.'**
+  String get settingsStaffFooter;
+
+  /// Title for staff message upload toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Message'**
+  String get staffMessageUpload;
+
+  /// Subtitle for staff message upload toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Show menu for posting new message cards'**
+  String get staffMessageUploadSubtitle;
+
+  /// Title for new message list screen
+  ///
+  /// In en, this message translates to:
+  /// **'News Updates'**
+  String get newMessageScreenTitle;
+
+  /// Subtitle for new message list screen
+  ///
+  /// In en, this message translates to:
+  /// **'Stay updated on campaigns and events including member registration and baptism.'**
+  String get newMessageScreenSubtitle;
+
+  /// Button to view message details or external link
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get newMessageDetailButton;
+
+  /// Info text when viewing today's daily Bible
+  ///
+  /// In en, this message translates to:
+  /// **'This is today\'s reading, so \'next\' navigation is disabled.'**
+  String get dailyBibleTodayInfo;
+
+  /// Footer note explaining daily Bible layout
+  ///
+  /// In en, this message translates to:
+  /// **'Each day has one reading displayed on a single card, so there is no \'load more\' — simply scroll to view all content.'**
+  String get dailyBibleFooterNote;
+
+  /// Empty state message for daily Bible
+  ///
+  /// In en, this message translates to:
+  /// **'No daily Bible text available for this date.'**
+  String get dailyBibleNoContent;
+
+  /// Subtitle for keyword search screen AppBar
+  ///
+  /// In en, this message translates to:
+  /// **'Search freely by word or phrase, not by book·chapter·verse'**
+  String get keywordSearchScreenSubtitle;
+
+  /// Header label for keyword search results section
+  ///
+  /// In en, this message translates to:
+  /// **'Search Results'**
+  String get keywordSearchResultHeader;
+
+  /// Result count label for keyword search
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String keywordSearchResultCount(int count);
+
+  /// Footer hint for keyword search screen
+  ///
+  /// In en, this message translates to:
+  /// **'If you know the exact verse number, you can find it directly in \'Bible Search\' by book, chapter, and verse.'**
+  String get keywordSearchFooterNote;
+
+  /// Empty state for keyword search
+  ///
+  /// In en, this message translates to:
+  /// **'No search results found.'**
+  String get keywordSearchNoResults;
+
+  /// Validation message for empty keyword search
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a keyword'**
+  String get keywordSearchEmptyHint;
+
+  /// Snackbar message when verse is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get keywordSearchCopied;
+
+  /// Hero title for offering screen
+  ///
+  /// In en, this message translates to:
+  /// **'Giving Together'**
+  String get offeringHeroTitle;
+
+  /// Zelle instruction info banner on offering screen
+  ///
+  /// In en, this message translates to:
+  /// **'In the Zelle app (or your bank app\'s Zelle feature), enter the email address below as the recipient and send. Tap the email to copy.'**
+  String get offeringZelleInfo;
+
+  /// Section header for offering accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Offering Accounts'**
+  String get offeringAccountSection;
+
+  /// Title for sunday offering card
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday Offering'**
+  String get offeringSundayTitle;
+
+  /// Subtitle for sunday offering card
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly worship offering'**
+  String get offeringSundaySubtitle;
+
+  /// Title for benevolence offering card
+  ///
+  /// In en, this message translates to:
+  /// **'Benevolence Offering'**
+  String get offeringBenevolenceTitle;
+
+  /// Subtitle for benevolence offering card
+  ///
+  /// In en, this message translates to:
+  /// **'Helping neighbors · Special funds (e.g., disaster relief)'**
+  String get offeringBenevolenceSubtitle;
+
+  /// Footer note for offering screen
+  ///
+  /// In en, this message translates to:
+  /// **'If there is a special offering that week (e.g., disaster relief), it will be announced separately in the weekly bulletin.'**
+  String get offeringFooterNote;
+
+  /// Snackbar message when offering email is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Email address copied'**
+  String get offeringCopied;
+
+  /// AppBar title for sermon text list screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sermon Text'**
+  String get sermonTextScreenTitle;
+
+  /// Hint text for sermon text search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search by sermon title or verse'**
+  String get sermonTextSearchHint;
+
+  /// All-months filter chip label
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get sermonTextAllMonths;
+
+  /// Month chip label with number
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month}'**
+  String sermonTextMonthSuffix(int month);
+
+  /// Sunday label for sermon date
+  ///
+  /// In en, this message translates to:
+  /// **'(Sun)'**
+  String get sermonTextSunday;
+
+  /// Footer note for sermon text list
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an item to view the full sermon text with Copy and PDF options.'**
+  String get sermonTextFooterNote;
+
+  /// Section header for main Bible text in detail
+  ///
+  /// In en, this message translates to:
+  /// **'Main Text'**
+  String get sermonTextMainSection;
+
+  /// Section header for reference text in detail
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get sermonTextRefSection;
+
+  /// Section header for review question in detail
+  ///
+  /// In en, this message translates to:
+  /// **'Word Review'**
+  String get sermonTextReviewSection;
+
+  /// Snackbar message when sermon text is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Sermon text copied'**
+  String get sermonTextCopied;
+
+  /// Subtitle for bible search screen AppBar
+  ///
+  /// In en, this message translates to:
+  /// **'Find by exact book, chapter, and verse'**
+  String get bibleSearchScreenSubtitle;
+
+  /// Hint for book dropdown when nothing selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select a book'**
+  String get bibleSearchBookHint;
+
+  /// Info text below book dropdown
+  ///
+  /// In en, this message translates to:
+  /// **'When no book is selected, a light gray \"Select a book\" placeholder is shown — it\'s clearly distinct from a selected value (dark text).'**
+  String get bibleSearchBookInfo;
+
+  /// Section header for verse range inputs
+  ///
+  /// In en, this message translates to:
+  /// **'Range (optional)'**
+  String get bibleSearchRangeSection;
+
+  /// Header for bible search results
+  ///
+  /// In en, this message translates to:
+  /// **'Search Results'**
+  String get bibleSearchResultHeader;
+
+  /// Label for start chapter field
+  ///
+  /// In en, this message translates to:
+  /// **'Start Ch.'**
+  String get bibleSearchStartChapter;
+
+  /// Label for start verse field
+  ///
+  /// In en, this message translates to:
+  /// **'Start V.'**
+  String get bibleSearchStartVerse;
+
+  /// Label for end chapter field
+  ///
+  /// In en, this message translates to:
+  /// **'End Ch.'**
+  String get bibleSearchEndChapter;
+
+  /// Label for end verse field
+  ///
+  /// In en, this message translates to:
+  /// **'End V.'**
+  String get bibleSearchEndVerse;
+
+  /// AppBar title and submit button label for opinion screen
+  ///
+  /// In en, this message translates to:
+  /// **'Send Feedback'**
+  String get opinionScreenTitle;
+
+  /// Title of anonymous info banner on opinion screen
+  ///
+  /// In en, this message translates to:
+  /// **'You can submit anonymously'**
+  String get opinionAnonymousTitle;
+
+  /// Description of anonymous info banner on opinion screen
+  ///
+  /// In en, this message translates to:
+  /// **'Only leave your name and email below if you need a reply. If you don\'t, no information will be stored.'**
+  String get opinionAnonymousDesc;
+
+  /// Label for category selection section
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to share?'**
+  String get opinionCategoryQuestion;
+
+  /// Category chip label for suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get opinionCategorySuggestion;
+
+  /// Category chip label for praise
+  ///
+  /// In en, this message translates to:
+  /// **'Praise'**
+  String get opinionCategoryPraise;
+
+  /// Category chip label for inquiry
+  ///
+  /// In en, this message translates to:
+  /// **'Inquiry'**
+  String get opinionCategoryInquiry;
+
+  /// Category chip label for complaint
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint'**
+  String get opinionCategoryComplaint;
+
+  /// Label for message content section
+  ///
+  /// In en, this message translates to:
+  /// **'Content (required)'**
+  String get opinionContentLabel;
+
+  /// Hint text for message content field
+  ///
+  /// In en, this message translates to:
+  /// **'Feel free to share any feedback...'**
+  String get opinionContentHint;
+
+  /// Section label for reply contact fields
+  ///
+  /// In en, this message translates to:
+  /// **'Receive a reply (optional)'**
+  String get opinionReplySection;
+
+  /// Hint text under reply section label
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for fully anonymous submission'**
+  String get opinionReplyHint;
+
+  /// Hint for name field in opinion form
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get opinionNameLabel;
+
+  /// Hint for email field in opinion form
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get opinionEmailLabel;
+
+  /// Section label for photo attachment
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photo (optional)'**
+  String get opinionPhotoSection;
+
+  /// Label for photo picker button
+  ///
+  /// In en, this message translates to:
+  /// **'Select photo'**
+  String get opinionPhotoSelect;
+
+  /// Note about HEIC file conversion in image picker
+  ///
+  /// In en, this message translates to:
+  /// **'HEIC files will be auto-converted to JPEG'**
+  String get opinionHeicNote;
+
+  /// Privacy note about EXIF data removal
+  ///
+  /// In en, this message translates to:
+  /// **'Location and device info (EXIF) in photos are automatically removed on upload.'**
+  String get opinionExifNote;
+
+  /// Error message when opinion submission fails
+  ///
+  /// In en, this message translates to:
+  /// **'Submission failed. Please try again.'**
+  String get opinionSubmitError;
+
+  /// Snackbar message when attached image is removed
+  ///
+  /// In en, this message translates to:
+  /// **'Image removed'**
+  String get opinionImageRemoved;
+
+  /// Section header for opinion form
+  ///
+  /// In en, this message translates to:
+  /// **'Write Opinion'**
+  String get opinionFormTitle;
+
+  /// Label for category dropdown in opinion form
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get opinionCategoryLabel;
+
+  /// Label for message field in opinion form
+  ///
+  /// In en, this message translates to:
+  /// **'Message (required)'**
+  String get opinionMessageLabel;
+
+  /// Label for app name in about screen
+  ///
+  /// In en, this message translates to:
+  /// **'App Name'**
+  String get aboutAppNameLabel;
+
+  /// Label for package name in about screen
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get aboutPackageLabel;
+
+  /// Label for app version in about screen
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersionLabel;
+
+  /// Label for build number in about screen
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get aboutBuildLabel;
+
+  /// Label for developer in about screen
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get aboutDeveloperLabel;
+
+  /// Button label to check for app updates
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Update'**
+  String get aboutCheckUpdate;
+
+  /// Empty state when no key verse for selected year
+  ///
+  /// In en, this message translates to:
+  /// **'No key verse found for {year}'**
+  String keyVerseNoData(int year);
 }
 
 class _AppLocalizationsDelegate

@@ -1,84 +1,182 @@
 import 'package:flutter/material.dart';
-import 'package:bcsv_flutter_project/utilities/constants.dart';
-import 'package:bcsv_flutter_project/components/appbar_header_text.dart';
-import 'package:bcsv_flutter_project/utilities/package_information.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
+import 'package:bcsv_flutter_project/utilities/package_information.dart';
+import 'package:bcsv_flutter_project/presentation/shared/widgets/glass_card.dart';
+import 'package:bcsv_flutter_project/dialog/update_checker.dart';
 
-import '../dialog/update_checker.dart';
-
-class AboutScreen extends StatefulWidget {
+class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
-  @override
-  _AboutScreenState createState() => _AboutScreenState();
-}
-
-class _AboutScreenState extends State<AboutScreen> {
-  final String this_year = DateTime.now().year.toString();
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha:0.5),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios),
-          color: kNavBackButtonColor,
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: theme.colorScheme.onSurface, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: AppBarHeaderText(
-            text1: 'About',
-            text2: AppLocalizations.of(context)!.appInformation),
-      ),
-      body: SingleChildScrollView(
-        child: Container(
-          child: Column(
-            children: <Widget>[
-              UserAccountsDrawerHeader(
-                accountName:
-                    Text(AppLocalizations.of(context)!.missionStatement),
-                accountEmail: Text(AppLocalizations.of(context)!.missionVerse,
-                    style: TextStyle(fontSize: 10)),
-                currentAccountPicture: CircleAvatar(
-                  backgroundColor: Theme.of(context).colorScheme.onSurface,
-                  backgroundImage: AssetImage('assets/images/app.png'),
-                ),
-                decoration: BoxDecoration(
-                    color: kMainAppBarColor,
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/mountain1.jpg'),
-                      fit: BoxFit.cover,
-                    )),
-              ),
-              SizedBox(height: 20.0),
-              _infoTile('App name', PackageInformation.packageInfo.appName),
-              _infoTile(
-                  'Package name', PackageInformation.packageInfo.packageName),
-              _infoTile('App version', PackageInformation.packageInfo.version),
-              _infoTile(
-                  'Build number', PackageInformation.packageInfo.buildNumber),
-              // _infoTile('Build signature',
-              //     PackageInformation.packageInfo.buildSignature),
-              _infoTile('Developer',
-                  'Haksoo Kim(crane1129@gmail.com)'),
-              _infoTile('\n© $this_year Bridgeway Baptist Church',
-                  '     2490 Middlefield. Palo Alto, CA 94301'),
-              ElevatedButton(
-                onPressed: () => checkForUpdate(context),
-                child: Text("Check for Update"),
-              ),
-              SizedBox(height: 40.0),
-            ],
+        title: Text(
+          l10n.appInformation,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
           ),
         ),
+        centerTitle: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          const SizedBox(height: 24),
+          _buildHero(theme, l10n),
+          const SizedBox(height: 28),
+          _buildInfoCard(theme, l10n),
+          const SizedBox(height: 28),
+          _buildFooter(theme),
+          const SizedBox(height: 16),
+          _buildUpdateButton(context, theme, l10n),
+          const SizedBox(height: 40),
+        ],
       ),
     );
   }
 
-  Widget _infoTile(String title, String subtitle) {
-    return ListTile(
-      title: Text(title, style: kBodyTextStyle(context), textAlign: TextAlign.center),
-      subtitle: Text(subtitle.isEmpty ? 'Not set' : subtitle,
-          style: kBodyTextSmallStyle(context), textAlign: TextAlign.center,),
+  Widget _buildHero(ThemeData theme, AppLocalizations l10n) {
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 40,
+          backgroundColor: Colors.transparent,
+          backgroundImage: const AssetImage('assets/images/app.png'),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.bridgeway,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.baptistChurch,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+          ),
+        ),
+      ],
+    ).animate().fadeIn(duration: 400.ms);
+  }
+
+  Widget _buildInfoCard(ThemeData theme, AppLocalizations l10n) {
+    final info = PackageInformation.packageInfo;
+
+    return GlassCard(
+      borderRadius: BorderRadius.circular(14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      child: Column(
+        children: [
+          _buildInfoRow(theme, l10n.aboutAppNameLabel, info.appName),
+          _buildDivider(theme),
+          _buildInfoRow(theme, l10n.aboutPackageLabel, info.packageName),
+          _buildDivider(theme),
+          _buildInfoRow(theme, l10n.aboutVersionLabel, info.version),
+          _buildDivider(theme),
+          _buildInfoRow(theme, l10n.aboutBuildLabel, info.buildNumber),
+          _buildDivider(theme),
+          _buildInfoRow(
+              theme, l10n.aboutDeveloperLabel, 'Haksoo Kim'),
+        ],
+      ),
+    ).animate().fadeIn(delay: 200.ms, duration: 400.ms);
+  }
+
+  Widget _buildInfoRow(ThemeData theme, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color:
+                    theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              ),
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDivider(ThemeData theme) {
+    return Divider(
+      height: 1,
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
+    );
+  }
+
+  Widget _buildFooter(ThemeData theme) {
+    final year = DateTime.now().year;
+
+    return Column(
+      children: [
+        Text(
+          '© $year Bridgeway Baptist Church',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+            fontWeight: FontWeight.w500,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '2490 Middlefield. Palo Alto, CA 94301',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
+            fontSize: 12,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUpdateButton(
+      BuildContext context, ThemeData theme, AppLocalizations l10n) {
+    return Center(
+      child: OutlinedButton(
+        onPressed: () => checkForUpdate(context),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: theme.colorScheme.primary,
+          side: BorderSide(
+            color: theme.colorScheme.primary.withValues(alpha: 0.3),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        ),
+        child: Text(l10n.aboutCheckUpdate),
+      ),
     );
   }
 }

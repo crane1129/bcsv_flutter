@@ -162,17 +162,17 @@ class _MessageManagementScreenState extends ConsumerState<MessageManagementScree
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha: 0.5),
+        backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Container(
           margin: EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: theme.colorScheme.shadow.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
             icon: Icon(Icons.arrow_back_ios),
-            color: kNavBackButtonColor,
+            color: theme.colorScheme.primary,
             onPressed: () => Navigator.of(context).pop(),
           ),
         ).animate().fadeIn(delay: 200.ms).scale(begin: Offset(0.8, 0.8)),

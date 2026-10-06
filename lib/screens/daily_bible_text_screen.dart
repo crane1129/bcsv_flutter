@@ -1,37 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:bcsv_flutter_project/components/appbar_header_text.dart';
-import 'package:bcsv_flutter_project/utilities/constants.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:intl/intl.dart';
-import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
+import 'package:bcsv_flutter_project/domain/entities/daily_bible.dart';
 import 'package:bcsv_flutter_project/presentation/providers/daily_bible_provider.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/loading_shimmer.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/empty_state.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/error_state.dart';
-import 'package:bcsv_flutter_project/presentation/shared/widgets/offline_banner.dart';
 import 'package:bcsv_flutter_project/core/utils/endpoint_waiter.dart';
 import 'package:bcsv_flutter_project/services/api_endpoint.dart';
 import 'package:bcsv_flutter_project/services/background_service.dart';
-import 'dart:developer';
 
 class DailyBibleTextScreen extends ConsumerStatefulWidget {
   const DailyBibleTextScreen({super.key});
 
   @override
-  ConsumerState<DailyBibleTextScreen> createState() => _DailyBibleTextScreenState();
+  ConsumerState<DailyBibleTextScreen> createState() =>
+      _DailyBibleTextScreenState();
 }
 
 class _DailyBibleTextScreenState extends ConsumerState<DailyBibleTextScreen> {
   @override
   void initState() {
     super.initState();
-    log('🟢 [DailyBibleScreen] initState called');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Load from cache immediately
-      ref.read(dailyBibleNotifierProvider.notifier).loadToday(forceRefresh: false);
-      // Refresh from network in background
+      ref
+          .read(dailyBibleNotifierProvider.notifier)
+          .loadToday(forceRefresh: false);
       _refreshWhenEndpointsReady();
     });
   }
@@ -45,431 +40,310 @@ class _DailyBibleTextScreenState extends ConsumerState<DailyBibleTextScreen> {
     }
     final endpointsReady = await EndpointWaiter.waitForEndpoints();
     if (endpointsReady && mounted) {
-      ref.read(dailyBibleNotifierProvider.notifier).loadToday(forceRefresh: true);
+      ref
+          .read(dailyBibleNotifierProvider.notifier)
+          .loadToday(forceRefresh: true);
     }
+  }
+
+  Future<void> _refreshData() async {
+    await ref.read(dailyBibleNotifierProvider.notifier).refresh();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(dailyBibleNotifierProvider);
-    log('🔵 [DailyBibleScreen] build called - status: ${state.status}, hasData: ${state.dailyBible != null}, isEmpty: ${state.isEmpty}');
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha: 0.5),
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: Container(
-          margin: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: IconButton(
-            icon: Icon(Icons.arrow_back_ios),
-            color: kNavBackButtonColor,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ).animate().fadeIn(delay: 200.ms).scale(begin: Offset(0.8, 0.8)),
-        title: AppBarHeaderText(
-          text1: AppLocalizations.of(context)!.dailyBible,
-          text2: '',
-        ).animate().fade().scale(duration: 500.ms),
-        actions: [
-          // Offline indicator
-          OfflineBanner(
-            isOffline: state.isOfflineData,
-            lastUpdated: state.lastUpdated,
-            style: OfflineBannerStyle.icon,
-          ),
-          // Font size controls
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            decoration: BoxDecoration(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.text_increase_rounded),
-                  color: Theme.of(context).colorScheme.primary,
-                  onPressed: () {
-                    ref.read(dailyBibleNotifierProvider.notifier).increaseFontSize();
-                  },
-                  tooltip: 'Increase Font Size',
-                ),
-                Container(
-                  width: 1,
-                  height: 20,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .outline
-                      .withValues(alpha: 0.3),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.text_decrease_rounded),
-                  color: Theme.of(context).colorScheme.primary,
-                  onPressed: () {
-                    ref.read(dailyBibleNotifierProvider.notifier).decreaseFontSize();
-                  },
-                  tooltip: 'Decrease Font Size',
-                ),
-              ],
-            ),
-          ).animate().fadeIn(delay: 400.ms),
-        ],
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Theme.of(context).colorScheme.surface,
-              Theme.of(context).colorScheme.surface.withValues(alpha: 0.95),
-              Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
-            ],
-            stops: const [0.0, 0.7, 1.0],
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: theme.colorScheme.onSurface, size: 20),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          l10n.dailyBible,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
           ),
         ),
-        child: SafeArea(
-          child: state.isLoading
-              ? _buildLoadingState()
-              : state.hasError
-                  ? _buildErrorState(state.errorMessage)
-                  : RefreshIndicator(
-                      onRefresh: _refreshData,
-                      child: state.isEmpty
-                          ? _buildEmptyState()
-                          : CustomScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              slivers: [
-                                SliverToBoxAdapter(
-                                  child: Container(
-                                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        // Date navigation section
-                                        _buildDateNavigation(state),
-
-                                        // Bible content card
-                                        if (state.dailyBible != null)
-                                          _buildBibleContentCard(state),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-        ),
+        centerTitle: false,
       ),
+      body: state.isLoading
+          ? const LoadingIndicator(style: LoadingStyle.spinner, size: 50.0)
+          : state.hasError
+              ? ErrorState(
+                  title: l10n.dailyBible,
+                  message: state.errorMessage,
+                  errorType: ErrorType.unknown,
+                  onRetry: _refreshData,
+                  retryLabel: l10n.tryAgain,
+                )
+              : state.isEmpty
+                  ? EmptyState(
+                      icon: Icons.menu_book_outlined,
+                      title: l10n.dailyBible,
+                      message: l10n.dailyBibleNoContent,
+                      actionLabel: l10n.tryAgain,
+                      onAction: _refreshData,
+                    )
+                  : _buildContent(theme, l10n, state),
     );
   }
 
-  /// Build loading state
-  Widget _buildLoadingState() {
-    return const LoadingIndicator(
-      style: LoadingStyle.spinner,
-      size: 50.0,
-    );
-  }
-
-  /// Build error state
-  Widget _buildErrorState(String? errorMessage) {
-    return ErrorState(
-      title: 'Failed to load daily Bible',
-      message: errorMessage,
-      errorType: ErrorType.unknown,
-      onRetry: _refreshData,
-      retryLabel: AppLocalizations.of(context)?.tryAgain ?? 'Try Again',
-    );
-  }
-
-  /// Build empty state
-  Widget _buildEmptyState() {
-    return EmptyState(
-      icon: FontAwesomeIcons.bookBible,
-      title: 'No Daily Bible',
-      message: 'No daily Bible text available for this date.',
-      actionLabel: AppLocalizations.of(context)?.tryAgain ?? 'Refresh',
-      onAction: _refreshData,
-    );
-  }
-
-  /// Refresh data
-  Future<void> _refreshData() async {
-    log('🔄 User initiated refresh for daily Bible');
-    await ref.read(dailyBibleNotifierProvider.notifier).refresh();
-  }
-
-  Widget _buildDateNavigation(DailyBibleState state) {
-    final theme = Theme.of(context);
-    final currentDate = state.currentDate.isNotEmpty
-        ? DateTime.tryParse(state.currentDate) ?? DateTime.now()
-        : DateTime.now();
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            theme.colorScheme.primaryContainer.withValues(alpha: 0.1),
-            theme.colorScheme.surface,
-            theme.colorScheme.secondaryContainer.withValues(alpha: 0.05),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.primary.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Date display
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: FaIcon(
-                  FontAwesomeIcons.calendar,
-                  size: 24,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      DateFormat('EEEE, MMMM d, yyyy').format(currentDate),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      state.isToday ? 'Today\'s Reading' : 'Previous Reading',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Navigation buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    ref.read(dailyBibleNotifierProvider.notifier).goToPreviousDay();
-                  },
-                  icon: const Icon(Icons.chevron_left_rounded),
-                  label: const Text('Previous Day'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primaryContainer,
-                    foregroundColor: theme.colorScheme.onPrimaryContainer,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: state.isToday ? null : () {
-                    ref.read(dailyBibleNotifierProvider.notifier).goToNextDay();
-                  },
-                  icon: const Icon(Icons.chevron_right_rounded),
-                  label: const Text('Next Day'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: state.isToday
-                        ? theme.colorScheme.surfaceContainerHighest
-                        : theme.colorScheme.primaryContainer,
-                    foregroundColor: state.isToday
-                        ? theme.colorScheme.onSurfaceVariant
-                        : theme.colorScheme.onPrimaryContainer,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.2, end: 0);
-  }
-
-  /// Build modern Bible content card
-  Widget _buildBibleContentCard(DailyBibleState state) {
-    final theme = Theme.of(context);
+  Widget _buildContent(
+      ThemeData theme, AppLocalizations l10n, DailyBibleState state) {
     final dailyBible = state.dailyBible;
     if (dailyBible == null) return const SizedBox();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            theme.colorScheme.surface,
-            theme.colorScheme.surface.withValues(alpha: 0.95),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.shadow.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-            spreadRadius: 0,
-          ),
-          BoxShadow(
-            color: theme.colorScheme.primary.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-            spreadRadius: -1,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Column(
-          children: [
-            // Header with bible reference
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.1),
-                border: Border(
-                  bottom: BorderSide(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.08),
-                  ),
-                ),
-              ),
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          _buildDateNavigation(theme, state),
+          if (state.isToday)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: FaIcon(
-                      FontAwesomeIcons.bookBible,
-                      color: theme.colorScheme.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          dailyBible.title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.onSurface,
-                            fontSize: state.fontSize + 2,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          dailyBible.date,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                            fontSize: state.fontSize - 2,
-                          ),
-                        ),
-                      ],
+                  Icon(Icons.info_outline,
+                      size: 14,
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.45)),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      l10n.dailyBibleTodayInfo,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.45),
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ).animate().fadeIn(duration: 600.ms).slideX(begin: -0.2, end: 0),
-
-            // Bible text content with verses
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: dailyBible.verses.map((verse) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: SelectableText.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${verse.verse} ',
-                            style: kBodyTextStyle(context, fontSize: state.fontSize).copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          TextSpan(
-                            text: verse.content,
-                            style: kBodyTextStyle(context, fontSize: state.fontSize).copyWith(
-                              height: 1.6,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            )
+            ),
+          const SizedBox(height: 20),
+          _buildReferenceRow(theme, dailyBible.title),
+          const SizedBox(height: 16),
+          Divider(
+              color:
+                  theme.colorScheme.onSurface.withValues(alpha: 0.08)),
+          const SizedBox(height: 16),
+          ...dailyBible.verses.asMap().entries.map((entry) {
+            return _buildVerseRow(
+                    theme, entry.value, state.fontSize, entry.key)
                 .animate()
-                .fadeIn(delay: 300.ms, duration: 800.ms)
-                .slideY(begin: 0.2, end: 0),
-          ],
-        ),
+                .fadeIn(delay: (entry.key * 60).ms);
+          }),
+          const SizedBox(height: 16),
+          Divider(
+              color:
+                  theme.colorScheme.onSurface.withValues(alpha: 0.08)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline,
+                    size: 14,
+                    color: theme.colorScheme.onSurface
+                        .withValues(alpha: 0.4)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.dailyBibleFooterNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.4),
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
       ),
-    ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.3, end: 0);
+    );
   }
+
+  Widget _buildDateNavigation(ThemeData theme, DailyBibleState state) {
+    final dateText = _formatNavigationDate(state.currentDate);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          icon: Icon(Icons.chevron_left,
+              color: theme.colorScheme.onSurface, size: 28),
+          onPressed: () {
+            ref.read(dailyBibleNotifierProvider.notifier).goToPreviousDay();
+          },
+        ),
+        Text(
+          dateText,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        IconButton(
+          icon: Icon(Icons.chevron_right,
+              color: state.isToday
+                  ? theme.colorScheme.onSurface.withValues(alpha: 0.25)
+                  : theme.colorScheme.onSurface,
+              size: 28),
+          onPressed: state.isToday
+              ? null
+              : () {
+                  ref
+                      .read(dailyBibleNotifierProvider.notifier)
+                      .goToNextDay();
+                },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReferenceRow(ThemeData theme, String reference) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            reference,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color:
+                  theme.colorScheme.onSurface.withValues(alpha: 0.15),
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: () {
+                  ref
+                      .read(dailyBibleNotifierProvider.notifier)
+                      .decreaseFontSize();
+                },
+                borderRadius: const BorderRadius.horizontal(
+                    left: Radius.circular(8)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 6),
+                  child: Text(
+                    '가-',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 20,
+                color: theme.colorScheme.onSurface
+                    .withValues(alpha: 0.15),
+              ),
+              InkWell(
+                onTap: () {
+                  ref
+                      .read(dailyBibleNotifierProvider.notifier)
+                      .increaseFontSize();
+                },
+                borderRadius: const BorderRadius.horizontal(
+                    right: Radius.circular(8)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 6),
+                  child: Text(
+                    '가+',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVerseRow(ThemeData theme, DailyBibleVerseEntity verse,
+      double fontSize, int index) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            margin: const EdgeInsets.only(top: 2),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                verse.verse,
+                style: TextStyle(
+                  color: theme.colorScheme.onPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: SelectableText(
+              verse.content,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: fontSize,
+                height: 1.7,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatNavigationDate(String dateStr) {
+    try {
+      final dt = DateTime.parse(dateStr);
+      const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+      return '${dt.year}-${_pad(dt.month)}-${_pad(dt.day)} (${weekdays[dt.weekday - 1]})';
+    } catch (_) {
+      return dateStr;
+    }
+  }
+
+  String _pad(int n) => n.toString().padLeft(2, '0');
 }

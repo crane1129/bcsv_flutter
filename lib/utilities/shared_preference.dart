@@ -15,6 +15,8 @@ class UserSharedPreferences{
   static const _keyStaffMode = 'staff_mode';
   static const _keyStaffPassword = 'staff_password';
   static const _keyStaffMessageMode = 'staff_message_mode';
+  static const _keyStaffMessageUploadMode = 'staff_message_upload_mode';
+  static const _keyStaffMessageManageMode = 'staff_message_manage_mode';
   static const _keyStaffOpinionMode = 'staff_opinion_mode';
   
   // Card visibility settings
@@ -27,6 +29,9 @@ class UserSharedPreferences{
   static const _keyShowBibleSearchCard = 'show_bible_search_card';
   static const _keyShowKeywordSearchCard = 'show_keyword_search_card';
   
+  // User name for serving turn matching
+  static const _keyUserName = 'user_name';
+
   // API Endpoints cache
   static const _keyEndpointsCache = 'endpoints_cache';
   static const _keyEndpointsCacheTimestamp = 'endpoints_cache_timestamp';
@@ -130,6 +135,28 @@ class UserSharedPreferences{
     return _peferences.getBool(_keyStaffMessageMode) ?? false;
   }
 
+  // Staff message upload mode
+  static Future setStaffMessageUploadMode(bool enabled) async {
+    await _peferences.setBool(_keyStaffMessageUploadMode, enabled);
+  }
+
+  static Future<bool> isStaffMessageUploadEnabled() async {
+    final val = _peferences.getBool(_keyStaffMessageUploadMode);
+    if (val != null) return val;
+    return _peferences.getBool(_keyStaffMessageMode) ?? false;
+  }
+
+  // Staff message manage mode
+  static Future setStaffMessageManageMode(bool enabled) async {
+    await _peferences.setBool(_keyStaffMessageManageMode, enabled);
+  }
+
+  static Future<bool> isStaffMessageManageEnabled() async {
+    final val = _peferences.getBool(_keyStaffMessageManageMode);
+    if (val != null) return val;
+    return _peferences.getBool(_keyStaffMessageMode) ?? false;
+  }
+
   // Staff opinion mode (Unconfirmed Requests)
   static Future setStaffOpinionMode(bool enabled) async {
     await _peferences.setBool(_keyStaffOpinionMode, enabled);
@@ -139,6 +166,17 @@ class UserSharedPreferences{
     return _peferences.getBool(_keyStaffOpinionMode) ?? false;
   }
   
+  // User name methods
+  static Future setUserName(String? name) async {
+    if (name == null || name.isEmpty) {
+      await _peferences.remove(_keyUserName);
+    } else {
+      await _peferences.setString(_keyUserName, name);
+    }
+  }
+
+  static String? getUserName() => _peferences.getString(_keyUserName);
+
   // Card visibility settings methods
   static Future setShowAnnouncementCard(bool show) async {
     await _peferences.setBool(_keyShowAnnouncementCard, show);

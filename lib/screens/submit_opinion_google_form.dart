@@ -47,10 +47,11 @@ class _SubmitOpinionViaGoogleFormScreenState extends State<SubmitOpinionViaGoogl
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.transparent.withValues(alpha:0.5),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           leading: IconButton(
             icon: Icon(Icons.arrow_back_ios),
-            color: kNavBackButtonColor,
+            color: Theme.of(context).colorScheme.primary,
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: AppBarHeaderText(

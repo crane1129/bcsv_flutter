@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bcsv_flutter_project/components/appbar_header_text.dart';
-import 'package:bcsv_flutter_project/utilities/constants.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:bcsv_flutter_project/presentation/providers/message_provider.dart';
 import 'package:bcsv_flutter_project/domain/entities/message.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/loading_shimmer.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/empty_state.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/error_state.dart';
-import 'package:bcsv_flutter_project/presentation/shared/widgets/offline_banner.dart';
+import 'package:bcsv_flutter_project/presentation/shared/widgets/glass_card.dart';
 import 'package:bcsv_flutter_project/services/app_badge_service.dart';
-import 'dart:developer';
 
 class MessageListScreen extends ConsumerStatefulWidget {
   const MessageListScreen({super.key});
@@ -25,253 +22,260 @@ class _MessageListScreenState extends ConsumerState<MessageListScreen> {
   @override
   void initState() {
     super.initState();
-    // Load messages with force refresh on initial load, then mark as read
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // First load messages
-      await ref.read(messageNotifierProvider.notifier).loadMessages(
-        forceRefresh: true,
-      );
-      // Then mark all messages as read (after loading completes)
+      await ref
+          .read(messageNotifierProvider.notifier)
+          .loadMessages(forceRefresh: true);
       await ref.read(messageNotifierProvider.notifier).markAllAsRead();
-      // Clear app badge when user views messages
       AppBadgeService.removeBadge();
-      log('✅ Messages loaded and marked as read, badge cleared');
     });
   }
 
-  /// Refresh messages from network
   Future<void> _refreshData() async {
-    log('🔄 User initiated refresh for messages');
     await ref.read(messageNotifierProvider.notifier).refresh();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final messageState = ref.watch(messageNotifierProvider);
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withValues(alpha: 0.5),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          color: kNavBackButtonColor,
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: theme.colorScheme.onSurface, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: AppBarHeaderText(
-          text1: AppLocalizations.of(context)!.newMessage,
-          text2: '',
-        ),
-        actions: [
-          // Show offline indicator if using cached data
-          OfflineBanner(
-            isOffline: messageState.isOfflineData,
-            lastUpdated: messageState.lastUpdated,
-            style: OfflineBannerStyle.icon,
+        title: Text(
+          l10n.newMessageScreenTitle,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
           ),
-        ],
+        ),
+        centerTitle: false,
       ),
-      body: SafeArea(
-        child: messageState.isLoading
-            ? _buildLoadingState()
-            : messageState.hasError
-                ? _buildErrorState(messageState.errorMessage)
-                : messageState.isEmpty
-                    ? _buildEmptyState()
-                    : RefreshIndicator(
-                        onRefresh: _refreshData,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          child: Column(
-                            children: messageState.messages
-                                .map((message) => _buildMessageCard(message))
-                                .toList(),
+      body: messageState.isLoading
+          ? const LoadingIndicator(style: LoadingStyle.spinner, size: 50.0)
+          : messageState.hasError
+              ? ErrorState(
+                  title: l10n.networkErrorMessage,
+                  message: messageState.errorMessage,
+                  errorType: ErrorType.unknown,
+                  onRetry: _refreshData,
+                  retryLabel: l10n.tryAgain,
+                )
+              : messageState.isEmpty
+                  ? EmptyState(
+                      icon: Icons.campaign_outlined,
+                      title: l10n.newMessageScreenTitle,
+                      message: l10n.newMessageScreenSubtitle,
+                      actionLabel: l10n.tryAgain,
+                      onAction: _refreshData,
+                    )
+                  : _buildContent(theme, l10n, messageState),
+    );
+  }
+
+  Widget _buildContent(
+      ThemeData theme, AppLocalizations l10n, MessageState state) {
+    return RefreshIndicator(
+      onRefresh: _refreshData,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        itemCount: state.messages.length,
+        itemBuilder: (context, index) {
+          final message = state.messages[index];
+          return _buildMessageCard(theme, l10n, message)
+              .animate()
+              .fadeIn(delay: (index * 80).ms)
+              .slideY(begin: 0.05);
+        },
+      ),
+    );
+  }
+
+  Widget _buildMessageCard(
+      ThemeData theme, AppLocalizations l10n, MessageEntity message) {
+    final showImage = message.hasImage;
+    final dateText = _formatDate(message);
+    final contentText = _stripHtml(message.message);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: GlassCard(
+        borderRadius: BorderRadius.circular(16),
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showImage)
+              ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+                child: Stack(
+                  children: [
+                    Image.network(
+                      message.imageUrl,
+                      height: 160,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _buildAccentBar(theme),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(16, 40, 16, 14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.7),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                        child: Text(
+                          message.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
                           ),
                         ),
                       ),
-      ),
-    );
-  }
-
-  Widget _buildLoadingState() {
-    return const LoadingIndicator(
-      style: LoadingStyle.spinner,
-      size: 50.0,
-    );
-  }
-
-  Widget _buildErrorState(String? errorMessage) {
-    return ErrorState(
-      title: AppLocalizations.of(context)?.networkErrorMessage ??
-          'Failed to load messages',
-      message: errorMessage,
-      errorType: ErrorType.unknown,
-      onRetry: _refreshData,
-      retryLabel: AppLocalizations.of(context)?.tryAgain ?? 'Try Again',
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return EmptyState(
-      icon: Icons.message_outlined,
-      title: 'No Messages',
-      message: 'There are no messages at this time.',
-      actionLabel: AppLocalizations.of(context)?.tryAgain ?? 'Refresh',
-      onAction: _refreshData,
-    );
-  }
-
-  /// Check if URL points to an image file
-  /// Supports standard extensions and Wix media URLs
-  bool _isImageFile(String url) {
-    if (url.isEmpty) return false;
-
-    try {
-      final lowerUrl = url.toLowerCase();
-
-      // Check for Wix static media URLs (always images)
-      if (lowerUrl.contains('static.wixstatic.com/media/')) {
-        return true;
-      }
-
-      // Check for standard image extensions
-      final uri = Uri.parse(url);
-      final path = uri.path.toLowerCase();
-      return path.endsWith('.jpg') ||
-          path.endsWith('.jpeg') ||
-          path.endsWith('.png') ||
-          path.endsWith('.gif') ||
-          path.endsWith('.webp') ||
-          path.contains('.jpg') ||
-          path.contains('.jpeg') ||
-          path.contains('.png') ||
-          path.contains('.gif') ||
-          path.contains('.webp');
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Widget _buildMessageCard(MessageEntity message) {
-    // Debug: log image URL to diagnose issues
-    log('🖼️ Message "${message.title}" imageUrl: "${message.imageUrl}" (hasImage: ${message.hasImage}, isImageFile: ${_isImageFile(message.imageUrl)})');
-
-    final theme = Theme.of(context);
-    final bool showImage = message.hasImage && _isImageFile(message.imageUrl);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10.0),
-      child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: <Widget>[
-            // Image section - same pattern as unconfirmed_opinion_screen.dart
-            if (showImage)
-              Image.network(
-                message.imageUrl,
-                fit: BoxFit.cover,
-                height: 200,
-                width: double.infinity,
-                errorBuilder: (context, error, stackTrace) {
-                  log('❌ Failed to load image: $error');
-                  return Container(
-                    height: 100,
-                    width: double.infinity,
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.broken_image_rounded,
-                            color: theme.colorScheme.error,
-                            size: 32,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            "Image failed to load",
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.error,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                  );
-                },
+                  ],
+                ),
               )
-            else
-              Image.asset(
-                'assets/images/bridgeway.png',
-                height: 100,
-                width: double.infinity,
-                fit: BoxFit.fitWidth,
-              ),
-            // Title section
-            ListTile(
-              leading: Icon(Icons.event, color: kActiveIconColor(context)),
-              title: Padding(
-                padding: const EdgeInsets.only(top: 10.0),
+            else ...[
+              _buildAccentBar(theme),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Text(
                   message.title,
-                  overflow: TextOverflow.ellipsis,
-                  style: kCardTitleStyle(context),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
               ),
-            ),
-            // Message content - using Html widget for rich text
+            ],
             Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Html(
-                data: message.message,
-                style: {
-                  "body": Style(
-                    fontSize: FontSize(16),
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                    margin: Margins.zero,
-                    padding: HtmlPaddings.zero,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: theme.colorScheme.onSurface
+                        .withValues(alpha: 0.5),
                   ),
-                  "p": Style(
-                    fontSize: FontSize(16),
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
+                  const SizedBox(width: 6),
+                  Text(
+                    dateText,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.55),
+                    ),
                   ),
-                  "a": Style(
-                    color: Theme.of(context).colorScheme.primary,
-                    textDecoration: TextDecoration.underline,
-                  ),
-                },
-                onLinkTap: (url, _, __) async {
-                  if (url != null) {
-                    final uri = Uri.parse(url);
-                    if (await canLaunchUrl(uri)) {
-                      await launchUrl(uri);
-                    }
-                  }
-                },
+                ],
               ),
             ),
-            // External link button
+            if (contentText.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                child: Text(
+                  contentText,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    height: 1.5,
+                  ),
+                ),
+              ),
             if (message.hasExternalLink)
               Padding(
-                padding: const EdgeInsets.all(15),
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final uri = Uri.parse(message.externalLink);
-                    if (await canLaunchUrl(uri)) {
-                      await launchUrl(uri);
-                    }
-                  },
-                  icon: const Icon(Icons.link),
-                  label: const Text('Link'),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final uri = Uri.parse(message.externalLink);
+                      if (await canLaunchUrl(uri)) {
+                        await launchUrl(uri);
+                      }
+                    },
+                    icon: Icon(Icons.link,
+                        size: 16, color: theme.colorScheme.primary),
+                    label: Text(
+                      l10n.newMessageDetailButton,
+                      style: TextStyle(color: theme.colorScheme.primary),
+                    ),
+                  ),
                 ),
-              )
-            else
-              const SizedBox(height: 1.0),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildAccentBar(ThemeData theme) {
+    return Container(
+      height: 6,
+      decoration: BoxDecoration(
+        borderRadius:
+            const BorderRadius.vertical(top: Radius.circular(16)),
+        gradient: LinearGradient(
+          colors: [
+            theme.colorScheme.primary,
+            theme.colorScheme.primary.withValues(alpha: 0.4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(MessageEntity message) {
+    final start = message.startDate;
+    final end = message.endDate;
+
+    if (end != null) {
+      final s = DateTime(start.year, start.month, start.day);
+      final e = DateTime(end.year, end.month, end.day);
+      if (s != e) {
+        final startStr =
+            '${start.year}-${_pad(start.month)}-${_pad(start.day)}';
+        final endStr = start.year == end.year
+            ? '${_pad(end.month)}-${_pad(end.day)}'
+            : '${end.year}-${_pad(end.month)}-${_pad(end.day)}';
+        return '$startStr ~ $endStr';
+      }
+    }
+
+    const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+    return '${start.year}-${_pad(start.month)}-${_pad(start.day)} (${weekdays[start.weekday - 1]})';
+  }
+
+  String _pad(int n) => n.toString().padLeft(2, '0');
+
+  String _stripHtml(String html) {
+    return html
+        .replaceAll(RegExp(r'<br\s*/?>'), '\n')
+        .replaceAll(RegExp(r'<[^>]*>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .trim();
   }
 }

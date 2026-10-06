@@ -1,16 +1,15 @@
 import 'package:bcsv_flutter_project/utilities/shared_preference.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:bcsv_flutter_project/utilities/constants.dart';
-import 'package:bcsv_flutter_project/components/appbar_header_text.dart';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:bcsv_flutter_project/presentation/providers/theme_provider.dart';
 import 'package:bcsv_flutter_project/presentation/providers/locale_provider.dart';
+import 'package:bcsv_flutter_project/presentation/providers/user_name_provider.dart';
+import 'package:bcsv_flutter_project/presentation/screens/name_onboarding_screen.dart';
+import 'package:bcsv_flutter_project/presentation/shared/widgets/glass_card.dart';
+import 'package:bcsv_flutter_project/presentation/shared/widgets/section_header.dart';
 import 'dart:convert';
-import 'dart:developer';
-import 'dart:io';
 import 'package:crypto/crypto.dart';
-import 'package:http/http.dart' as http;
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -20,57 +19,22 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  var _groupValue;
-  bool isStaffMessageModeEnabled = false;
-  bool isStaffOpinionModeEnabled = false;
-  
-  // Card visibility states
-  bool showAnnouncementCard = true;
-  bool showMessageCard = true;
-  bool showServingTurnCard = true;
-  bool showOfferingCard = true;
-  bool showBibleTextCard = true;
-  bool showDailyBibleCard = true;
-  bool showBibleSearchCard = true;
-  bool showKeywordSearchCard = true;
+  bool _isStaffOpinionEnabled = false;
+  bool _isStaffMessageEnabled = false;
 
   @override
   void initState() {
     super.initState();
-    _loadLanguageSetting();
-    _loadStaffModeSetting();
-    _loadCardVisibilitySettings();
+    _loadStaffModes();
   }
 
-  void _loadLanguageSetting() {
+  Future<void> _loadStaffModes() async {
+    final opinion = await UserSharedPreferences.isStaffOpinionModeEnabled();
+    final message = await UserSharedPreferences.isStaffMessageModeEnabled();
+    if (!mounted) return;
     setState(() {
-      if (UserSharedPreferences.getLanguageOption() == 'ko') {
-        _groupValue = 1;
-      } else {
-        _groupValue = 2;
-      }
-    });
-  }
-
-  void _loadStaffModeSetting() async {
-    final messageEnabled = await UserSharedPreferences.isStaffMessageModeEnabled();
-    final opinionEnabled = await UserSharedPreferences.isStaffOpinionModeEnabled();
-    setState(() {
-      isStaffMessageModeEnabled = messageEnabled;
-      isStaffOpinionModeEnabled = opinionEnabled;
-    });
-  }
-  
-  void _loadCardVisibilitySettings() {
-    setState(() {
-      showAnnouncementCard = UserSharedPreferences.getShowAnnouncementCard();
-      showMessageCard = UserSharedPreferences.getShowMessageCard();
-      showServingTurnCard = UserSharedPreferences.getShowServingTurnCard();
-      showOfferingCard = UserSharedPreferences.getShowOfferingCard();
-      showBibleTextCard = UserSharedPreferences.getShowBibleTextCard();
-      showDailyBibleCard = UserSharedPreferences.getShowDailyBibleCard();
-      showBibleSearchCard = UserSharedPreferences.getShowBibleSearchCard();
-      showKeywordSearchCard = UserSharedPreferences.getShowKeywordSearchCard();
+      _isStaffOpinionEnabled = opinion;
+      _isStaffMessageEnabled = message;
     });
   }
 
@@ -79,366 +43,412 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     required Future<void> Function() onSuccess,
   }) async {
     String password = '';
-    bool obscurePassword = true;
+    bool obscure = true;
     await showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text("Staff Password"),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Staff Password'),
           content: TextField(
-            obscureText: obscurePassword,
+            obscureText: obscure,
             onChanged: (val) => password = val,
             decoration: InputDecoration(
-              labelText: "Password",
+              labelText: 'Password',
               suffixIcon: IconButton(
-                icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility),
-                onPressed: () => setDialogState(() => obscurePassword = !obscurePassword),
+                icon: Icon(obscure ? Icons.visibility_off : Icons.visibility),
+                onPressed: () => setDialogState(() => obscure = !obscure),
               ),
             ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text("Cancel"),
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () async {
-                const expectedHashes = {
-                  'opinion': '17595cbb88e5634223b377253be9039189a4d9e496c851e5041c73cc8c7cad27',
-                  'message': '08093ad1adfc5a2b2f1a12e5f552343145709bf57ad4d6c7679a5e81f666cb7c',
+                const hashes = {
+                  'opinion':
+                      '17595cbb88e5634223b377253be9039189a4d9e496c851e5041c73cc8c7cad27',
+                  'message':
+                      '08093ad1adfc5a2b2f1a12e5f552343145709bf57ad4d6c7679a5e81f666cb7c',
                 };
-                final inputHash = sha256.convert(utf8.encode(password)).toString();
-                if (inputHash == expectedHashes[role]) {
+                final input = sha256.convert(utf8.encode(password)).toString();
+                if (input == hashes[role]) {
                   await onSuccess();
-                  Navigator.of(context).pop();
+                  if (ctx.mounted) Navigator.of(ctx).pop();
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Access denied")),
-                  );
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(content: Text('Access denied')),
+                    );
+                  }
                 }
               },
-              child: Text("Submit"),
+              child: const Text('Submit'),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showRestartDialog() async {
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.restart_alt, color: Theme.of(context).colorScheme.primary),
-            SizedBox(width: 8),
-            Text(AppLocalizations.of(context)!.restartRequiredTitle),
-          ],
-        ),
-        content: Text(
-          AppLocalizations.of(context)!.restartRequiredMessage,
-          style: kBodyTextStyle(context),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              AppLocalizations.of(context)!.restartLater,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // Restart the app
-              exit(0);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            ),
-            child: Text(AppLocalizations.of(context)!.restartNow),
-          ),
-        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final themeIndex = ref.watch(themeIndexProvider);
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent.withAlpha(25),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios),
-          color: kNavBackButtonColor,
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: theme.colorScheme.onSurface, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: AppBarHeaderText(
-          text1: AppLocalizations.of(context)!.settings,
-          text2: '',
+        title: Text(
+          l10n.settings,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          SectionHeader(title: l10n.settingsMyName),
+          const SizedBox(height: 4),
+          _buildNameCard(theme, l10n),
+          const SizedBox(height: 24),
+          SectionHeader(title: l10n.settingsLanguageSection),
+          _buildLanguageSegment(theme),
+          const SizedBox(height: 24),
+          SectionHeader(title: l10n.settingsThemeSection),
+          const SizedBox(height: 4),
+          _buildThemeCards(theme, l10n, themeIndex),
+          const SizedBox(height: 24),
+          SectionHeader(title: l10n.settingsStaffSection),
+          const SizedBox(height: 4),
+          _buildStaffOptions(theme, l10n),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Text(
+              l10n.settingsStaffFooter,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                fontSize: 12,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageSegment(ThemeData theme) {
+    final currentLocale = ref.watch(localeProvider);
+    final langCode = currentLocale?.languageCode ??
+        UserSharedPreferences.getLanguageOption() ??
+        'ko';
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'ko', label: Text('한국어')),
+            ButtonSegment(value: 'en', label: Text('English')),
+          ],
+          selected: {langCode == 'en' ? 'en' : 'ko'},
+          onSelectionChanged: (selected) async {
+            await ref.read(localeNotifierProvider.notifier).setLocale(
+                  Locale.fromSubtags(languageCode: selected.first),
+                );
+          },
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return theme.colorScheme.primary;
+              }
+              return Colors.transparent;
+            }),
+            foregroundColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return theme.colorScheme.onPrimary;
+              }
+              return theme.colorScheme.onSurface;
+            }),
+            side: WidgetStateProperty.all(
+              BorderSide(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+            ),
+          ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              child: Column(
-                children: <Widget>[
-                  ListTile(
-                    leading: Icon(Icons.language_outlined, color: kActiveIconColor(context)),
-                    title: Text(AppLocalizations.of(context)!.languageSetting,
-                        style: kLargeButtonTextStyle(context)),
+    );
+  }
+
+  Widget _buildThemeCards(
+      ThemeData theme, AppLocalizations l10n, int themeIndex) {
+    final options = [
+      (
+        index: 0,
+        name: l10n.settingsThemeLight,
+        desc: l10n.settingsThemeLightDesc
+      ),
+      (
+        index: 1,
+        name: l10n.settingsThemeDark,
+        desc: l10n.settingsThemeDarkDesc
+      ),
+      (
+        index: 2,
+        name: l10n.settingsThemeSepia,
+        desc: l10n.settingsThemeSepiaDesc
+      ),
+    ];
+
+    return GlassCard(
+      borderRadius: BorderRadius.circular(16),
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: options.map((t) {
+          final isSelected = themeIndex == t.index;
+          final isLast = t.index == options.length - 1;
+          return _buildThemeOption(
+            theme,
+            t.name,
+            t.desc,
+            isSelected,
+            () => ref
+                .read(themeNotifierProvider.notifier)
+                .setThemeByIndex(t.index),
+            isLast: isLast,
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildThemeOption(
+    ThemeData theme,
+    String name,
+    String desc,
+    bool isSelected,
+    VoidCallback onTap, {
+    bool isLast = false,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          border: isLast
+              ? null
+              : Border(
+                  bottom: BorderSide(
+                    color:
+                        theme.colorScheme.onSurface.withValues(alpha: 0.08),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Radio(
-                        value: 1,
-                        groupValue: _groupValue,
-                        onChanged: (value) async {
-                          _groupValue = value;
-                          log('Language option: $_groupValue');
-                          await ref.read(localeNotifierProvider.notifier).setLocale(
-                            const Locale.fromSubtags(languageCode: 'ko'),
-                          );
-                          setState(() {});
-                        },
-                      ),
-                      Text('한국어', style: kBodyTextStyle(context)),
-                      SizedBox(width: 60.0),
-                      Radio(
-                        value: 2,
-                        groupValue: _groupValue,
-                        onChanged: (value) async {
-                          _groupValue = value;
-                          log('Language option: $_groupValue');
-                          await ref.read(localeNotifierProvider.notifier).setLocale(
-                            const Locale.fromSubtags(languageCode: 'en'),
-                          );
-                          setState(() {});
-                        },
-                      ),
-                      Text('English', style: kBodyTextStyle(context)),
-                    ],
-                  ),
-                ],
+                ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
               ),
-            ),
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              child: Column(
-                children: <Widget>[
-                  ListTile(
-                    leading: Icon(Icons.color_lens_outlined, color: kActiveIconColor(context)),
-                    title: Text('Theme', style: kLargeButtonTextStyle(context)),
+              child: Center(
+                child: Text(
+                  'Aa',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.primary,
                   ),
-                  Consumer(
-                    builder: (context, ref, _) {
-                      final themeIndex = ref.watch(themeIndexProvider);
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          RadioListTile<int>(
-                            title: const Text('Light'),
-                            value: 0,
-                            groupValue: themeIndex,
-                            onChanged: (val) => ref.read(themeNotifierProvider.notifier).setThemeByIndex(val!),
-                          ),
-                          RadioListTile<int>(
-                            title: const Text('Dark'),
-                            value: 1,
-                            groupValue: themeIndex,
-                            onChanged: (val) => ref.read(themeNotifierProvider.notifier).setThemeByIndex(val!),
-                          ),
-                          RadioListTile<int>(
-                            title: const Text('Sepia'),
-                            value: 2,
-                            groupValue: themeIndex,
-                            onChanged: (val) => ref.read(themeNotifierProvider.notifier).setThemeByIndex(val!),
-                          ),
-                          RadioListTile<int>(
-                            title: const Text('Midnight Blue'),
-                            value: 3,
-                            groupValue: themeIndex,
-                            onChanged: (val) => ref.read(themeNotifierProvider.notifier).setThemeByIndex(val!),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-                side: BorderSide(
-                  color: kActiveIconColorAdmin(context).withValues(alpha: 0.35),
-                  width: 1.0,
                 ),
               ),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: Icon(Icons.manage_accounts_outlined, color: kActiveIconColorAdmin(context)),
-                    title: Text(AppLocalizations.of(context)!.staffOptions, style: kLargeButtonTextStyle(context)),
-                    subtitle: Text(AppLocalizations.of(context)!.staffOptionsSubtitle, style: kBodyTextStyle(context)),
-                  ),
-                  SwitchListTile(
-                    title: Text(AppLocalizations.of(context)!.staffMessageManagement, style: kLargeButtonTextStyle(context)),
-                    subtitle: Text(AppLocalizations.of(context)!.staffMessageManagementSubtitle, style: kBodyTextStyle(context)),
-                    value: isStaffMessageModeEnabled,
-                    onChanged: (val) {
-                      if (val) {
-                        _promptForPassword(
-                          role: 'message',
-                          onSuccess: () async {
-                            await UserSharedPreferences.setStaffMessageMode(true);
-                            setState(() => isStaffMessageModeEnabled = true);
-                          },
-                        );
-                      } else {
-                        UserSharedPreferences.setStaffMessageMode(false);
-                        setState(() => isStaffMessageModeEnabled = false);
-                      }
-                    },
-                    secondary: Icon(Icons.cloud_upload_outlined, color: kActiveIconColorAdmin(context)),
-                  ),
-                  SwitchListTile(
-                    title: Text(AppLocalizations.of(context)!.staffOpinionReview, style: kLargeButtonTextStyle(context)),
-                    subtitle: Text(AppLocalizations.of(context)!.staffOpinionReviewSubtitle, style: kBodyTextStyle(context)),
-                    value: isStaffOpinionModeEnabled,
-                    onChanged: (val) {
-                      if (val) {
-                        _promptForPassword(
-                          role: 'opinion',
-                          onSuccess: () async {
-                            await UserSharedPreferences.setStaffOpinionMode(true);
-                            setState(() => isStaffOpinionModeEnabled = true);
-                          },
-                        );
-                      } else {
-                        UserSharedPreferences.setStaffOpinionMode(false);
-                        setState(() => isStaffOpinionModeEnabled = false);
-                      }
-                    },
-                    secondary: Icon(Icons.admin_panel_settings_outlined, color: kActiveIconColorAdmin(context)),
-                  ),
-                ],
-              ),
             ),
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              child: ExpansionTile(
-                leading: Icon(Icons.visibility_outlined, color: kActiveIconColor(context)),
-                title: Text(AppLocalizations.of(context)!.cardVisibilitySettings, style: kLargeButtonTextStyle(context)),
-                subtitle: Text(AppLocalizations.of(context)!.cardVisibilitySubtitle, style: kBodyTextStyle(context)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Column(
-                      children: [
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.announcement, style: kBodyTextStyle(context)),
-                          value: showAnnouncementCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowAnnouncementCard(val);
-                            setState(() => showAnnouncementCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.newMessage, style: kBodyTextStyle(context)),
-                          value: showMessageCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowMessageCard(val);
-                            setState(() => showMessageCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.servingTurn, style: kBodyTextStyle(context)),
-                          value: showServingTurnCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowServingTurnCard(val);
-                            setState(() => showServingTurnCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.offering, style: kBodyTextStyle(context)),
-                          value: showOfferingCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowOfferingCard(val);
-                            setState(() => showOfferingCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.bibleText, style: kBodyTextStyle(context)),
-                          value: showBibleTextCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowBibleTextCard(val);
-                            setState(() => showBibleTextCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.dailyBible, style: kBodyTextStyle(context)),
-                          value: showDailyBibleCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowDailyBibleCard(val);
-                            setState(() => showDailyBibleCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text(AppLocalizations.of(context)!.bible_search, style: kBodyTextStyle(context)),
-                          value: showBibleSearchCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowBibleSearchCard(val);
-                            setState(() => showBibleSearchCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                        SwitchListTile(
-                          title: Text('Bible Keyword Search', style: kBodyTextStyle(context)),
-                          value: showKeywordSearchCard,
-                          onChanged: (val) async {
-                            await UserSharedPreferences.setShowKeywordSearchCard(val);
-                            setState(() => showKeywordSearchCard = val);
-                            _showRestartDialog();
-                          },
-                          dense: true,
-                        ),
-                      ],
+                  Text(
+                    name,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    desc,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurface
+                          .withValues(alpha: 0.55),
                     ),
                   ),
                 ],
               ),
             ),
+            if (isSelected)
+              Icon(Icons.check_circle,
+                  color: theme.colorScheme.primary, size: 22),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildStaffOptions(ThemeData theme, AppLocalizations l10n) {
+    return GlassCard(
+      borderRadius: BorderRadius.circular(16),
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          _buildStaffSwitch(
+            theme: theme,
+            title: l10n.staffOpinionReview,
+            subtitle: l10n.staffOpinionReviewSubtitle,
+            value: _isStaffOpinionEnabled,
+            onChanged: (val) {
+              if (val) {
+                _promptForPassword(
+                  role: 'opinion',
+                  onSuccess: () async {
+                    await UserSharedPreferences.setStaffOpinionMode(true);
+                    setState(() => _isStaffOpinionEnabled = true);
+                  },
+                );
+              } else {
+                UserSharedPreferences.setStaffOpinionMode(false);
+                setState(() => _isStaffOpinionEnabled = false);
+              }
+            },
+          ),
+          Divider(
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.08)),
+          _buildStaffSwitch(
+            theme: theme,
+            title: l10n.staffMessageManagement,
+            subtitle: l10n.staffMessageManagementSubtitle,
+            value: _isStaffMessageEnabled,
+            onChanged: (val) {
+              if (val) {
+                _promptForPassword(
+                  role: 'message',
+                  onSuccess: () async {
+                    await UserSharedPreferences.setStaffMessageMode(true);
+                    setState(() => _isStaffMessageEnabled = true);
+                  },
+                );
+              } else {
+                UserSharedPreferences.setStaffMessageMode(false);
+                setState(() => _isStaffMessageEnabled = false);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNameCard(ThemeData theme, AppLocalizations l10n) {
+    final userName = ref.watch(userNameProvider);
+
+    return GlassCard(
+      borderRadius: BorderRadius.circular(16),
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const NameOnboardingScreen()),
+          );
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Icon(Icons.person_outline,
+                      size: 20, color: theme.colorScheme.primary),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      userName ?? l10n.settingsMyNameNotSet,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: userName != null
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.onSurface
+                                .withValues(alpha: 0.45),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right,
+                  size: 20,
+                  color:
+                      theme.colorScheme.onSurface.withValues(alpha: 0.3)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStaffSwitch({
+    required ThemeData theme,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return SwitchListTile(
+      title: Text(
+        title,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: theme.colorScheme.onSurface,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+        ),
+      ),
+      value: value,
+      onChanged: onChanged,
+      activeTrackColor: theme.colorScheme.primary,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    );
+  }
 }

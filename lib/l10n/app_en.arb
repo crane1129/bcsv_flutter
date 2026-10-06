@@ -35,7 +35,7 @@
   "@notification": {
     "description": "description"
   },
-  "servingTurn": "Serving Turn",
+  "servingTurn": "Serving Schedule",
   "@servingTurn": {
     "description": "description"
   },
@@ -427,20 +427,547 @@
   "@staffOptionsSubtitle": {
     "description": "Subtitle for staff options card header"
   },
-  "staffMessageManagement": "Message Management",
+  "staffMessageManagement": "Manage Messages",
   "@staffMessageManagement": {
-    "description": "Title for staff message management toggle"
+    "description": "Title for staff message manage toggle"
   },
-  "staffMessageManagementSubtitle": "Upload & manage church messages",
+  "staffMessageManagementSubtitle": "Show menu for uploading, editing and deleting message cards",
   "@staffMessageManagementSubtitle": {
-    "description": "Subtitle for staff message management toggle"
+    "description": "Subtitle for staff message manage toggle"
   },
-  "staffOpinionReview": "Opinion Review",
+  "staffOpinionReview": "Unconfirmed Opinion Review",
   "@staffOpinionReview": {
     "description": "Title for staff opinion review toggle"
   },
-  "staffOpinionReviewSubtitle": "View & confirm submitted opinions",
+  "staffOpinionReviewSubtitle": "Show menu for reviewing newly submitted opinions",
   "@staffOpinionReviewSubtitle": {
     "description": "Subtitle for staff opinion review toggle"
+  },
+  "tabHome": "Home",
+  "@tabHome": {
+    "description": "Bottom tab label for Home"
+  },
+  "tabWord": "Word",
+  "@tabWord": {
+    "description": "Bottom tab label for Bible/Word"
+  },
+  "tabNews": "News",
+  "@tabNews": {
+    "description": "Bottom tab label for News"
+  },
+  "tabMore": "More",
+  "@tabMore": {
+    "description": "Bottom tab label for More"
+  },
+  "sectionQuickActions": "Quick Actions",
+  "@sectionQuickActions": {
+    "description": "Section header for home quick action tiles"
+  },
+  "yearKeyVerse": "Key Verse",
+  "@yearKeyVerse": {
+    "description": "Section header for yearly key verse card"
+  },
+  "moreTabSubtitle": "My activity · Settings · Info",
+  "@moreTabSubtitle": {
+    "description": "Subtitle for the More tab header"
+  },
+  "sectionMyActivity": "My Activity",
+  "@sectionMyActivity": {
+    "description": "Section header for activity items on More tab"
+  },
+  "sectionSettings": "Settings",
+  "@sectionSettings": {
+    "description": "Section header for settings items on More tab"
+  },
+  "sectionStaffOnly": "Staff only",
+  "@sectionStaffOnly": {
+    "description": "Section header for staff-only items on More tab"
+  },
+  "tagExternalBrowser": "External browser",
+  "@tagExternalBrowser": {
+    "description": "Tag label for items that open in external browser"
+  },
+  "newsTabSubtitle": "Weekly bulletins · Campaigns · Live worship",
+  "@newsTabSubtitle": {
+    "description": "Subtitle for the News tab header"
+  },
+  "newMessageSubtitle": "Registration · Baptism and campaign banners",
+  "@newMessageSubtitle": {
+    "description": "Subtitle for new message menu item"
+  },
+  "announcementSubtitle": "Weekly worship order and notices (by date)",
+  "@announcementSubtitle": {
+    "description": "Subtitle for announcement menu item"
+  },
+  "youtubeLiveSubtitle": "Live Sunday worship streaming",
+  "@youtubeLiveSubtitle": {
+    "description": "Subtitle for YouTube Live menu item"
+  },
+  "sermonArchivesSubtitle": "Watch past sermon videos",
+  "@sermonArchivesSubtitle": {
+    "description": "Subtitle for sermon archives menu item"
+  },
+  "tagInAppWebview": "In-app webview",
+  "@tagInAppWebview": {
+    "description": "Tag label for items that open in webview"
+  },
+  "wordTabSubtitle": "Bible text · Key verse · Search",
+  "@wordTabSubtitle": {
+    "description": "Subtitle for the Word tab header"
+  },
+  "sectionSearch": "Search",
+  "@sectionSearch": {
+    "description": "Section header for search items on Word tab"
+  },
+  "keyVerseSubtitle": "Key verse · Church vision & direction",
+  "@keyVerseSubtitle": {
+    "description": "Subtitle for key verse menu item"
+  },
+  "dailyBibleSubtitle": "Daily Bible text",
+  "@dailyBibleSubtitle": {
+    "description": "Subtitle for daily Bible menu item"
+  },
+  "sermonBibleTextSubtitle": "Sermon text archive by date",
+  "@sermonBibleTextSubtitle": {
+    "description": "Subtitle for sermon Bible text menu item"
+  },
+  "bibleSearchSubtitle": "Find by book · chapter · verse",
+  "@bibleSearchSubtitle": {
+    "description": "Subtitle for Bible search menu item"
+  },
+  "keywordSearchSubtitle": "Search by word or phrase",
+  "@keywordSearchSubtitle": {
+    "description": "Subtitle for keyword search menu item"
+  },
+  "onboardingTitle": "What's your name?",
+  "@onboardingTitle": {
+    "description": "Title for name onboarding screen"
+  },
+  "onboardingSubtitle": "We'll show your weekly serving schedule",
+  "@onboardingSubtitle": {
+    "description": "Subtitle for name onboarding screen"
+  },
+  "onboardingSelectName": "Select your name",
+  "@onboardingSelectName": {
+    "description": "Label for name selection"
+  },
+  "onboardingSkip": "Set up later",
+  "@onboardingSkip": {
+    "description": "Skip button on onboarding"
+  },
+  "onboardingConfirm": "Confirm",
+  "@onboardingConfirm": {
+    "description": "Confirm button on onboarding"
+  },
+  "onboardingSearchHint": "Search name",
+  "@onboardingSearchHint": {
+    "description": "Search hint for name list"
+  },
+  "onboardingNoMatch": "Not in the list? Type your name manually",
+  "@onboardingNoMatch": {
+    "description": "Help text when name not found in list"
+  },
+  "settingsMyName": "My Name",
+  "@settingsMyName": {
+    "description": "Settings label for user name"
+  },
+  "settingsMyNameNotSet": "Not set",
+  "@settingsMyNameNotSet": {
+    "description": "Placeholder when no name is set"
+  },
+  "myServingDuty": "My Serving Duty",
+  "@myServingDuty": {
+    "description": "Home card title for serving duty"
+  },
+  "noServingDuty": "No serving duty this week",
+  "@noServingDuty": {
+    "description": "Message when user has no serving duty"
+  },
+  "servingTabThisWeek": "This Week",
+  "@servingTabThisWeek": {
+    "description": "Tab label for this week serving turn"
+  },
+  "servingTabUpcoming": "Upcoming",
+  "@servingTabUpcoming": {
+    "description": "Tab label for upcoming serving turns"
+  },
+  "servingMyTurnBadge": "My Turn",
+  "@servingMyTurnBadge": {
+    "description": "Badge label for user's serving turn"
+  },
+  "servingNoThisWeek": "No serving schedule this week",
+  "@servingNoThisWeek": {
+    "description": "Empty state for this week tab"
+  },
+  "servingNoUpcoming": "No upcoming serving schedule",
+  "@servingNoUpcoming": {
+    "description": "Empty state for upcoming tab"
+  },
+  "announcementPastSection": "Past Bulletins",
+  "@announcementPastSection": {
+    "description": "Section header for past bulletins"
+  },
+  "announcementShowMore": "Show more",
+  "@announcementShowMore": {
+    "description": "Button to show more announcement content"
+  },
+  "announcementContent": "Announcements",
+  "@announcementContent": {
+    "description": "Section header for announcement content"
+  },
+  "announcementPreacherLabel": "Preacher",
+  "@announcementPreacherLabel": {
+    "description": "Label for preacher in announcement card"
+  },
+  "announcementPrayerLabel": "Prayer",
+  "@announcementPrayerLabel": {
+    "description": "Label for prayer in announcement card"
+  },
+  "settingsLanguageSection": "Language",
+  "@settingsLanguageSection": {
+    "description": "Section header for language setting"
+  },
+  "settingsThemeSection": "Theme",
+  "@settingsThemeSection": {
+    "description": "Section header for theme setting"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Light theme option label"
+  },
+  "settingsThemeLightDesc": "Bright background, default theme",
+  "@settingsThemeLightDesc": {
+    "description": "Light theme option description"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Dark theme option label"
+  },
+  "settingsThemeDarkDesc": "Dark background, suitable for night use",
+  "@settingsThemeDarkDesc": {
+    "description": "Dark theme option description"
+  },
+  "settingsThemeSepia": "Sepia",
+  "@settingsThemeSepia": {
+    "description": "Sepia theme option label"
+  },
+  "settingsThemeSepiaDesc": "Paper-toned warmth, ideal for extended reading",
+  "@settingsThemeSepiaDesc": {
+    "description": "Sepia theme option description"
+  },
+  "settingsStaffSection": "Staff Options",
+  "@settingsStaffSection": {
+    "description": "Section header for staff options"
+  },
+  "settingsStaffFooter": "This section is only visible for staff accounts. Turning on a toggle will show the menu in the More tab.",
+  "@settingsStaffFooter": {
+    "description": "Footer note for staff options section"
+  },
+  "staffMessageUpload": "Upload Message",
+  "@staffMessageUpload": {
+    "description": "Title for staff message upload toggle"
+  },
+  "staffMessageUploadSubtitle": "Show menu for posting new message cards",
+  "@staffMessageUploadSubtitle": {
+    "description": "Subtitle for staff message upload toggle"
+  },
+  "newMessageScreenTitle": "News Updates",
+  "@newMessageScreenTitle": {
+    "description": "Title for new message list screen"
+  },
+  "newMessageScreenSubtitle": "Stay updated on campaigns and events including member registration and baptism.",
+  "@newMessageScreenSubtitle": {
+    "description": "Subtitle for new message list screen"
+  },
+  "newMessageDetailButton": "View Details",
+  "@newMessageDetailButton": {
+    "description": "Button to view message details or external link"
+  },
+  "dailyBibleTodayInfo": "This is today's reading, so 'next' navigation is disabled.",
+  "@dailyBibleTodayInfo": {
+    "description": "Info text when viewing today's daily Bible"
+  },
+  "dailyBibleFooterNote": "Each day has one reading displayed on a single card, so there is no 'load more' — simply scroll to view all content.",
+  "@dailyBibleFooterNote": {
+    "description": "Footer note explaining daily Bible layout"
+  },
+  "dailyBibleNoContent": "No daily Bible text available for this date.",
+  "@dailyBibleNoContent": {
+    "description": "Empty state message for daily Bible"
+  },
+  "keywordSearchScreenSubtitle": "Search freely by word or phrase, not by book·chapter·verse",
+  "@keywordSearchScreenSubtitle": {
+    "description": "Subtitle for keyword search screen AppBar"
+  },
+  "keywordSearchResultHeader": "Search Results",
+  "@keywordSearchResultHeader": {
+    "description": "Header label for keyword search results section"
+  },
+  "keywordSearchResultCount": "{count} results",
+  "@keywordSearchResultCount": {
+    "description": "Result count label for keyword search",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keywordSearchFooterNote": "If you know the exact verse number, you can find it directly in 'Bible Search' by book, chapter, and verse.",
+  "@keywordSearchFooterNote": {
+    "description": "Footer hint for keyword search screen"
+  },
+  "keywordSearchNoResults": "No search results found.",
+  "@keywordSearchNoResults": {
+    "description": "Empty state for keyword search"
+  },
+  "keywordSearchEmptyHint": "Please enter a keyword",
+  "@keywordSearchEmptyHint": {
+    "description": "Validation message for empty keyword search"
+  },
+  "keywordSearchCopied": "Copied to clipboard",
+  "@keywordSearchCopied": {
+    "description": "Snackbar message when verse is copied"
+  },
+  "offeringHeroTitle": "Giving Together",
+  "@offeringHeroTitle": {
+    "description": "Hero title for offering screen"
+  },
+  "offeringZelleInfo": "In the Zelle app (or your bank app's Zelle feature), enter the email address below as the recipient and send. Tap the email to copy.",
+  "@offeringZelleInfo": {
+    "description": "Zelle instruction info banner on offering screen"
+  },
+  "offeringAccountSection": "Offering Accounts",
+  "@offeringAccountSection": {
+    "description": "Section header for offering accounts"
+  },
+  "offeringSundayTitle": "Sunday Offering",
+  "@offeringSundayTitle": {
+    "description": "Title for sunday offering card"
+  },
+  "offeringSundaySubtitle": "Weekly worship offering",
+  "@offeringSundaySubtitle": {
+    "description": "Subtitle for sunday offering card"
+  },
+  "offeringBenevolenceTitle": "Benevolence Offering",
+  "@offeringBenevolenceTitle": {
+    "description": "Title for benevolence offering card"
+  },
+  "offeringBenevolenceSubtitle": "Helping neighbors · Special funds (e.g., disaster relief)",
+  "@offeringBenevolenceSubtitle": {
+    "description": "Subtitle for benevolence offering card"
+  },
+  "offeringFooterNote": "If there is a special offering that week (e.g., disaster relief), it will be announced separately in the weekly bulletin.",
+  "@offeringFooterNote": {
+    "description": "Footer note for offering screen"
+  },
+  "offeringCopied": "Email address copied",
+  "@offeringCopied": {
+    "description": "Snackbar message when offering email is copied"
+  },
+  "sermonTextScreenTitle": "Sermon Text",
+  "@sermonTextScreenTitle": {
+    "description": "AppBar title for sermon text list screen"
+  },
+  "sermonTextSearchHint": "Search by sermon title or verse",
+  "@sermonTextSearchHint": {
+    "description": "Hint text for sermon text search field"
+  },
+  "sermonTextAllMonths": "All",
+  "@sermonTextAllMonths": {
+    "description": "All-months filter chip label"
+  },
+  "sermonTextMonthSuffix": "Month {month}",
+  "@sermonTextMonthSuffix": {
+    "description": "Month chip label with number",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "sermonTextSunday": "(Sun)",
+  "@sermonTextSunday": {
+    "description": "Sunday label for sermon date"
+  },
+  "sermonTextFooterNote": "Tap an item to view the full sermon text with Copy and PDF options.",
+  "@sermonTextFooterNote": {
+    "description": "Footer note for sermon text list"
+  },
+  "sermonTextMainSection": "Main Text",
+  "@sermonTextMainSection": {
+    "description": "Section header for main Bible text in detail"
+  },
+  "sermonTextRefSection": "Reference",
+  "@sermonTextRefSection": {
+    "description": "Section header for reference text in detail"
+  },
+  "sermonTextReviewSection": "Word Review",
+  "@sermonTextReviewSection": {
+    "description": "Section header for review question in detail"
+  },
+  "sermonTextCopied": "Sermon text copied",
+  "@sermonTextCopied": {
+    "description": "Snackbar message when sermon text is copied"
+  },
+  "bibleSearchScreenSubtitle": "Find by exact book, chapter, and verse",
+  "@bibleSearchScreenSubtitle": {
+    "description": "Subtitle for bible search screen AppBar"
+  },
+  "bibleSearchBookHint": "Select a book",
+  "@bibleSearchBookHint": {
+    "description": "Hint for book dropdown when nothing selected"
+  },
+  "bibleSearchBookInfo": "When no book is selected, a light gray \"Select a book\" placeholder is shown — it's clearly distinct from a selected value (dark text).",
+  "@bibleSearchBookInfo": {
+    "description": "Info text below book dropdown"
+  },
+  "bibleSearchRangeSection": "Range (optional)",
+  "@bibleSearchRangeSection": {
+    "description": "Section header for verse range inputs"
+  },
+  "bibleSearchResultHeader": "Search Results",
+  "@bibleSearchResultHeader": {
+    "description": "Header for bible search results"
+  },
+  "bibleSearchStartChapter": "Start Ch.",
+  "@bibleSearchStartChapter": {
+    "description": "Label for start chapter field"
+  },
+  "bibleSearchStartVerse": "Start V.",
+  "@bibleSearchStartVerse": {
+    "description": "Label for start verse field"
+  },
+  "bibleSearchEndChapter": "End Ch.",
+  "@bibleSearchEndChapter": {
+    "description": "Label for end chapter field"
+  },
+  "bibleSearchEndVerse": "End V.",
+  "@bibleSearchEndVerse": {
+    "description": "Label for end verse field"
+  },
+  "opinionScreenTitle": "Send Feedback",
+  "@opinionScreenTitle": {
+    "description": "AppBar title and submit button label for opinion screen"
+  },
+  "opinionAnonymousTitle": "You can submit anonymously",
+  "@opinionAnonymousTitle": {
+    "description": "Title of anonymous info banner on opinion screen"
+  },
+  "opinionAnonymousDesc": "Only leave your name and email below if you need a reply. If you don't, no information will be stored.",
+  "@opinionAnonymousDesc": {
+    "description": "Description of anonymous info banner on opinion screen"
+  },
+  "opinionCategoryQuestion": "What would you like to share?",
+  "@opinionCategoryQuestion": {
+    "description": "Label for category selection section"
+  },
+  "opinionCategorySuggestion": "Suggestion",
+  "@opinionCategorySuggestion": {
+    "description": "Category chip label for suggestion"
+  },
+  "opinionCategoryPraise": "Praise",
+  "@opinionCategoryPraise": {
+    "description": "Category chip label for praise"
+  },
+  "opinionCategoryInquiry": "Inquiry",
+  "@opinionCategoryInquiry": {
+    "description": "Category chip label for inquiry"
+  },
+  "opinionCategoryComplaint": "Complaint",
+  "@opinionCategoryComplaint": {
+    "description": "Category chip label for complaint"
+  },
+  "opinionContentLabel": "Content (required)",
+  "@opinionContentLabel": {
+    "description": "Label for message content section"
+  },
+  "opinionContentHint": "Feel free to share any feedback...",
+  "@opinionContentHint": {
+    "description": "Hint text for message content field"
+  },
+  "opinionReplySection": "Receive a reply (optional)",
+  "@opinionReplySection": {
+    "description": "Section label for reply contact fields"
+  },
+  "opinionReplyHint": "Leave empty for fully anonymous submission",
+  "@opinionReplyHint": {
+    "description": "Hint text under reply section label"
+  },
+  "opinionNameLabel": "Name (optional)",
+  "@opinionNameLabel": {
+    "description": "Hint for name field in opinion form"
+  },
+  "opinionEmailLabel": "Email (optional)",
+  "@opinionEmailLabel": {
+    "description": "Hint for email field in opinion form"
+  },
+  "opinionPhotoSection": "Attach photo (optional)",
+  "@opinionPhotoSection": {
+    "description": "Section label for photo attachment"
+  },
+  "opinionPhotoSelect": "Select photo",
+  "@opinionPhotoSelect": {
+    "description": "Label for photo picker button"
+  },
+  "opinionHeicNote": "HEIC files will be auto-converted to JPEG",
+  "@opinionHeicNote": {
+    "description": "Note about HEIC file conversion in image picker"
+  },
+  "opinionExifNote": "Location and device info (EXIF) in photos are automatically removed on upload.",
+  "@opinionExifNote": {
+    "description": "Privacy note about EXIF data removal"
+  },
+  "opinionSubmitError": "Submission failed. Please try again.",
+  "@opinionSubmitError": {
+    "description": "Error message when opinion submission fails"
+  },
+  "opinionImageRemoved": "Image removed",
+  "@opinionImageRemoved": {
+    "description": "Snackbar message when attached image is removed"
+  },
+  "opinionFormTitle": "Write Opinion",
+  "@opinionFormTitle": {
+    "description": "Section header for opinion form"
+  },
+  "opinionCategoryLabel": "Category",
+  "@opinionCategoryLabel": {
+    "description": "Label for category dropdown in opinion form"
+  },
+  "opinionMessageLabel": "Message (required)",
+  "@opinionMessageLabel": {
+    "description": "Label for message field in opinion form"
+  },
+  "aboutAppNameLabel": "App Name",
+  "@aboutAppNameLabel": {
+    "description": "Label for app name in about screen"
+  },
+  "aboutPackageLabel": "Package",
+  "@aboutPackageLabel": {
+    "description": "Label for package name in about screen"
+  },
+  "aboutVersionLabel": "Version",
+  "@aboutVersionLabel": {
+    "description": "Label for app version in about screen"
+  },
+  "aboutBuildLabel": "Build",
+  "@aboutBuildLabel": {
+    "description": "Label for build number in about screen"
+  },
+  "aboutDeveloperLabel": "Developer",
+  "@aboutDeveloperLabel": {
+    "description": "Label for developer in about screen"
+  },
+  "aboutCheckUpdate": "Check for Update",
+  "@aboutCheckUpdate": {
+    "description": "Button label to check for app updates"
+  },
+  "keyVerseNoData": "No key verse found for {year}",
+  "@keyVerseNoData": {
+    "description": "Empty state when no key verse for selected year",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
   }
 }
