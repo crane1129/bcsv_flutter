@@ -743,4 +743,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String keyVerseNoData(int year) {
     return '$year년 표어말씀이 없습니다';
   }
+
+  @override
+  String get settingsQuickActionsSection => '빠른 실행';
+
+  @override
+  String get settingsQuickActionsFooter =>
+      '홈 화면에 표시할 빠른 실행 버튼을 선택합니다. 항목을 탭하면 교체할 수 있습니다.';
+
+  @override
+  String get quickActionReplaceTitle => '어떤 항목을 교체할까요?';
 }

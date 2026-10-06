@@ -1,4 +1,6 @@
 import 'package:bcsv_flutter_project/utilities/shared_preference.dart';
+import 'package:bcsv_flutter_project/utilities/quick_action_config.dart';
+import 'package:bcsv_flutter_project/presentation/providers/quick_action_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
@@ -130,6 +132,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           SectionHeader(title: l10n.settingsThemeSection),
           const SizedBox(height: 4),
           _buildThemeCards(theme, l10n, themeIndex),
+          const SizedBox(height: 24),
+          SectionHeader(title: l10n.settingsQuickActionsSection),
+          const SizedBox(height: 4),
+          _buildQuickActionSelector(theme, l10n),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Text(
+              l10n.settingsQuickActionsFooter,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                fontSize: 12,
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           SectionHeader(title: l10n.settingsStaffSection),
           const SizedBox(height: 4),
@@ -306,6 +322,135 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildQuickActionSelector(ThemeData theme, AppLocalizations l10n) {
+    return GlassCard(
+      borderRadius: BorderRadius.circular(16),
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (int i = 0; i < allQuickActions.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
+              ),
+            _buildQuickActionRow(theme, l10n, allQuickActions[i]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickActionRow(ThemeData theme, AppLocalizations l10n, QuickActionItem item) {
+    final selectedActions = ref.watch(quickActionProvider);
+    final isSelected = selectedActions.contains(item.type);
+
+    return InkWell(
+      onTap: () {
+        if (isSelected) return;
+        _showReplaceDialog(theme, l10n, item.type);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.05),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Icon(
+                  item.icon,
+                  size: 20,
+                  color: isSelected
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                item.label(l10n),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: isSelected
+                      ? theme.colorScheme.onSurface
+                      : theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
+            if (isSelected)
+              Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 22)
+            else
+              Icon(Icons.circle_outlined,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2), size: 22),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showReplaceDialog(ThemeData theme, AppLocalizations l10n, QuickActionType newType) {
+    final selectedActions = ref.read(quickActionProvider);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: theme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.quickActionReplaceTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ...List.generate(selectedActions.length, (i) {
+                  final current = selectedActions[i];
+                  final currentItem = getQuickActionItem(current);
+                  return ListTile(
+                    leading: Icon(currentItem.icon, color: theme.colorScheme.primary),
+                    title: Text(
+                      currentItem.label(l10n),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      ref.read(quickActionProvider.notifier).replace(i, newType);
+                    },
+                  );
+                }),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

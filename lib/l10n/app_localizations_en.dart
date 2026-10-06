@@ -764,4 +764,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String keyVerseNoData(int year) {
     return 'No key verse found for $year';
   }
+
+  @override
+  String get settingsQuickActionsSection => 'Quick Actions';
+
+  @override
+  String get settingsQuickActionsFooter =>
+      'Choose which quick action buttons to show on the home screen. Tap an item to swap it in.';
+
+  @override
+  String get quickActionReplaceTitle => 'Which item would you like to replace?';
 }

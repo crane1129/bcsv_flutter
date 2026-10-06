@@ -6,7 +6,14 @@ import 'package:bcsv_flutter_project/screens/announcement_screen.dart';
 import 'package:bcsv_flutter_project/screens/serving_turn_screen.dart';
 import 'package:bcsv_flutter_project/screens/message_list.dart';
 import 'package:bcsv_flutter_project/screens/offering_screen.dart';
-import 'package:bcsv_flutter_project/presentation/shared/widgets/emphasis_tile.dart';
+import 'package:bcsv_flutter_project/screens/daily_bible_text_screen.dart';
+import 'package:bcsv_flutter_project/screens/sunday_bible_text_screen.dart';
+import 'package:bcsv_flutter_project/screens/bible_search_screen.dart';
+import 'package:bcsv_flutter_project/screens/bible_keyword_search_screen.dart';
+import 'package:bcsv_flutter_project/screens/submit_opinion_screen.dart';
+import 'package:bcsv_flutter_project/screens/keyverse_screen.dart';
+import 'package:bcsv_flutter_project/utilities/quick_action_config.dart';
+import 'package:bcsv_flutter_project/presentation/providers/quick_action_provider.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/glass_card.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/section_header.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/badge_count.dart';
@@ -362,51 +369,55 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     );
   }
 
-  Widget _buildQuickActions(ThemeData theme, AppLocalizations l10n) {
+  Widget _buildQuickActionTile(ThemeData theme, AppLocalizations l10n, QuickActionType type, int delayMs) {
+    final item = getQuickActionItem(type);
     final unreadCount = ref.watch(unreadMessageCountProvider);
+    final int? badge = (type == QuickActionType.message && unreadCount > 0) ? unreadCount : null;
+
+    return _buildGlassTile(
+      theme: theme,
+      icon: item.icon,
+      label: item.label(l10n),
+      badge: badge,
+      onTap: () => _navigateQuickAction(type),
+    ).animate().fadeIn(delay: Duration(milliseconds: delayMs)).slideY(begin: 0.1);
+  }
+
+  void _navigateQuickAction(QuickActionType type) {
+    final Widget screen = switch (type) {
+      QuickActionType.announcement => AnnouncementPage(),
+      QuickActionType.servingTurn => const ServingTurnPage(),
+      QuickActionType.message => const MessageListScreen(),
+      QuickActionType.offering => const OfferingScreen(),
+      QuickActionType.dailyBible => const DailyBibleTextScreen(),
+      QuickActionType.sermonText => const SundayBibleTextScreen(),
+      QuickActionType.bibleSearch => const BibleSearchScreen(),
+      QuickActionType.keywordSearch => const BibleKeywordSearchScreen(),
+      QuickActionType.opinion => const SubmitOpinionScreen(),
+      QuickActionType.keyVerse => const KeyVerseScreen(),
+    };
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Widget _buildQuickActions(ThemeData theme, AppLocalizations l10n) {
+    final actions = ref.watch(quickActionProvider);
+    int delayMs = 600;
 
     return Column(
       children: [
         Row(
           children: [
-            Expanded(
-              child: EmphasisTile(
-                icon: Icons.notifications_none,
-                label: l10n.announcement,
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AnnouncementPage())),
-              ).animate().fadeIn(delay: 600.ms).slideY(begin: 0.1),
-            ),
+            Expanded(child: _buildQuickActionTile(theme, l10n, actions[0], delayMs)),
             const SizedBox(width: 10),
-            Expanded(
-              child: EmphasisTile(
-                icon: Icons.accessibility_new_outlined,
-                label: l10n.servingTurn,
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServingTurnPage())),
-              ).animate().fadeIn(delay: 700.ms).slideY(begin: 0.1),
-            ),
+            Expanded(child: _buildQuickActionTile(theme, l10n, actions[1], delayMs + 100)),
           ],
         ),
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(
-              child: _buildGlassTile(
-                theme: theme,
-                icon: Icons.mail_outline,
-                label: l10n.newMessage,
-                badge: unreadCount > 0 ? unreadCount : null,
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MessageListScreen())),
-              ).animate().fadeIn(delay: 800.ms).slideY(begin: 0.1),
-            ),
+            Expanded(child: _buildQuickActionTile(theme, l10n, actions[2], delayMs + 200)),
             const SizedBox(width: 10),
-            Expanded(
-              child: _buildGlassTile(
-                theme: theme,
-                icon: Icons.volunteer_activism,
-                label: l10n.offering,
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OfferingScreen())),
-              ).animate().fadeIn(delay: 900.ms).slideY(begin: 0.1),
-            ),
+            Expanded(child: _buildQuickActionTile(theme, l10n, actions[3], delayMs + 300)),
           ],
         ),
       ],

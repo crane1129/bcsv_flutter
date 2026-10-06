@@ -969,5 +969,17 @@
         "type": "int"
       }
     }
+  },
+  "settingsQuickActionsSection": "Quick Actions",
+  "@settingsQuickActionsSection": {
+    "description": "Section header for quick actions settings"
+  },
+  "settingsQuickActionsFooter": "Choose which quick action buttons to show on the home screen. Tap an item to swap it in.",
+  "@settingsQuickActionsFooter": {
+    "description": "Footer note for quick actions settings"
+  },
+  "quickActionReplaceTitle": "Which item would you like to replace?",
+  "@quickActionReplaceTitle": {
+    "description": "Title for quick action replace bottom sheet"
   }
 }

@@ -1531,6 +1531,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No key verse found for {year}'**
   String keyVerseNoData(int year);
+
+  /// Section header for quick actions settings
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get settingsQuickActionsSection;
+
+  /// Footer note for quick actions settings
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which quick action buttons to show on the home screen. Tap an item to swap it in.'**
+  String get settingsQuickActionsFooter;
+
+  /// Title for quick action replace bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Which item would you like to replace?'**
+  String get quickActionReplaceTitle;
 }
 
 class _AppLocalizationsDelegate
