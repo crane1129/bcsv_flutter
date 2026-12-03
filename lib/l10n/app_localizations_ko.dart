@@ -455,6 +455,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get servingTabThisWeek => '이번 주';
 
   @override
+  String get servingTabCurrent => '현재 봉사';
+
+  @override
   String get servingTabUpcoming => '다가오는 순서';
 
   @override
@@ -753,4 +756,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickActionReplaceTitle => '어떤 항목을 교체할까요?';
+
+  @override
+  String get readMore => '더보기';
+
+  @override
+  String get showLess => '접기';
 }

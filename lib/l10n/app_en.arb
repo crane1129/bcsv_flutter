@@ -587,6 +587,10 @@
   "@servingTabThisWeek": {
     "description": "Tab label for this week serving turn"
   },
+  "servingTabCurrent": "Current",
+  "@servingTabCurrent": {
+    "description": "Badge label when the serving turn's Sunday has passed but duties are still active"
+  },
   "servingTabUpcoming": "Upcoming",
   "@servingTabUpcoming": {
     "description": "Tab label for upcoming serving turns"
@@ -981,5 +985,13 @@
   "quickActionReplaceTitle": "Which item would you like to replace?",
   "@quickActionReplaceTitle": {
     "description": "Title for quick action replace bottom sheet"
+  },
+  "readMore": "Read more",
+  "@readMore": {
+    "description": "Button to expand truncated message text"
+  },
+  "showLess": "Show less",
+  "@showLess": {
+    "description": "Button to collapse expanded message text"
   }
 }

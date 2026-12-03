@@ -53,15 +53,15 @@ class BibleDatabaseService {
     if (hasStartVerse && !hasEndVerse && !hasEndChap) {
       // Single verse: e.g. 마가복음 1:1
       sql += " AND chapter = ? AND verse = ?";
-      params.addAll([startChap, int.parse(startVerse!)]);
+      params.addAll([startChap, int.parse(startVerse)]);
     } else if (hasStartVerse && hasEndVerse && startChap == ec) {
       // Range within same chapter: e.g. 마가복음 1:1-5
       sql += " AND chapter = ? AND verse >= ? AND verse <= ?";
-      params.addAll([startChap, int.parse(startVerse!), int.parse(endVerse!)]);
+      params.addAll([startChap, int.parse(startVerse), int.parse(endVerse)]);
     } else if (hasStartVerse) {
       // Cross-chapter range: e.g. 마가복음 1:1 - 2:5
       sql += " AND ((chapter = ? AND verse >= ?) OR (chapter > ? AND chapter < ?) OR (chapter = ? AND verse <= ?))";
-      params.addAll([startChap, int.parse(startVerse!), startChap, ec, ec, hasEndVerse ? int.parse(endVerse!) : 999]);
+      params.addAll([startChap, int.parse(startVerse), startChap, ec, ec, hasEndVerse ? int.parse(endVerse) : 999]);
     } else {
       // Whole chapter(s): e.g. 마가복음 1 or 마가복음 1-3
       sql += " AND chapter >= ? AND chapter <= ?";

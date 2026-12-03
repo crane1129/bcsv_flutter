@@ -14,7 +14,6 @@ import 'package:bcsv_flutter_project/data/models/message_model.dart';
 import 'package:bcsv_flutter_project/presentation/providers/message_provider.dart';
 import 'package:overlay_support/overlay_support.dart';
 import '../components/appbar_header_text.dart';
-import '../utilities/constants.dart';
 import 'dart:developer';
 
 class MessageManagementScreen extends ConsumerStatefulWidget {
@@ -631,7 +630,7 @@ class _EditMessageSheetState extends State<_EditMessageSheet> {
 
                     // Category dropdown
                     DropdownButtonFormField<String>(
-                      value: selectedCategory,
+                      initialValue: selectedCategory,
                       decoration: InputDecoration(
                         labelText: localizations.selectCategory,
                         prefixIcon: Icon(Icons.category_rounded),

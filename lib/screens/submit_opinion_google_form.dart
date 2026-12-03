@@ -88,7 +88,7 @@ class _SubmitOpinionViaGoogleFormScreenState extends State<SubmitOpinionViaGoogl
                           contentPadding: EdgeInsets.all(10.0),
                           labelText: 'Category'
                       ),
-                      value: _selectedCategory,
+                      initialValue: _selectedCategory,
                       items: _categories.map((category) {
                         return DropdownMenuItem<String>(
                           value: category,

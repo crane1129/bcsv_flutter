@@ -175,13 +175,17 @@ class _NameOnboardingScreenState extends ConsumerState<NameOnboardingScreen> {
                                 },
                               ),
                   ),
-                  TextButton(
+                  TextButton.icon(
                     onPressed: () =>
                         setState(() => _showManualInput = true),
-                    child: Text(
+                    icon: Icon(Icons.edit_outlined, size: 16,
+                        color: theme.colorScheme.primary),
+                    label: Text(
                       l10n.onboardingNoMatch,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                        decorationColor: theme.colorScheme.primary.withValues(alpha: 0.5),
                       ),
                     ),
                   ),

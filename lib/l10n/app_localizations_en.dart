@@ -467,6 +467,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servingTabThisWeek => 'This Week';
 
   @override
+  String get servingTabCurrent => 'Current';
+
+  @override
   String get servingTabUpcoming => 'Upcoming';
 
   @override
@@ -774,4 +777,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickActionReplaceTitle => 'Which item would you like to replace?';
+
+  @override
+  String get readMore => 'Read more';
+
+  @override
+  String get showLess => 'Show less';
 }

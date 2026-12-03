@@ -147,6 +147,7 @@
     "myServingDuty": "이번 주 나의 섬김",
     "noServingDuty": "이번 주 배정된 당번이 없습니다",
     "servingTabThisWeek": "이번 주",
+    "servingTabCurrent": "현재 봉사",
     "servingTabUpcoming": "다가오는 순서",
     "servingMyTurnBadge": "내 순서",
     "servingNoThisWeek": "이번 주 봉사 순서가 없습니다",
@@ -262,5 +263,7 @@
     },
     "settingsQuickActionsSection": "빠른 실행",
     "settingsQuickActionsFooter": "홈 화면에 표시할 빠른 실행 버튼을 선택합니다. 항목을 탭하면 교체할 수 있습니다.",
-    "quickActionReplaceTitle": "어떤 항목을 교체할까요?"
+    "quickActionReplaceTitle": "어떤 항목을 교체할까요?",
+    "readMore": "더보기",
+    "showLess": "접기"
 }

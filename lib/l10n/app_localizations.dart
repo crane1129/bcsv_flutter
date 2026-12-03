@@ -980,6 +980,12 @@ abstract class AppLocalizations {
   /// **'This Week'**
   String get servingTabThisWeek;
 
+  /// Badge label when the serving turn's Sunday has passed but duties are still active
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get servingTabCurrent;
+
   /// Tab label for upcoming serving turns
   ///
   /// In en, this message translates to:
@@ -1549,6 +1555,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which item would you like to replace?'**
   String get quickActionReplaceTitle;
+
+  /// Button to expand truncated message text
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get readMore;
+
+  /// Button to collapse expanded message text
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
 }
 
 class _AppLocalizationsDelegate

@@ -29,6 +29,8 @@ import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:bcsv_flutter_project/services/background_service.dart';
 import 'package:bcsv_flutter_project/utilities/constants.dart';
 import 'package:bcsv_flutter_project/utilities/shared_preference.dart';
+import 'package:bcsv_flutter_project/domain/entities/message.dart';
+import 'dart:async';
 import 'dart:developer';
 
 class HomeTab extends ConsumerStatefulWidget {
@@ -40,6 +42,9 @@ class HomeTab extends ConsumerStatefulWidget {
 
 class _HomeTabState extends ConsumerState<HomeTab> {
   bool _isStaffOpinionMode = false;
+  final _carouselController = PageController();
+  Timer? _carouselTimer;
+  int _carouselPage = 0;
 
   @override
   void initState() {
@@ -49,6 +54,27 @@ class _HomeTabState extends ConsumerState<HomeTab> {
       _loadMessagesWithBackgroundRefresh();
       _initializeApp();
       _loadStaffState();
+    });
+  }
+
+  @override
+  void dispose() {
+    _carouselTimer?.cancel();
+    _carouselController.dispose();
+    super.dispose();
+  }
+
+  void _startCarouselTimer(int itemCount) {
+    _carouselTimer?.cancel();
+    if (itemCount <= 1) return;
+    _carouselTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted) return;
+      _carouselPage++;
+      _carouselController.animateToPage(
+        _carouselPage % itemCount,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
     });
   }
 
@@ -285,7 +311,154 @@ class _HomeTabState extends ConsumerState<HomeTab> {
       ).animate().fadeIn(delay: 400.ms, duration: 400.ms);
     }
 
-    // Default: mission statement
+    final activeMessages = ref.watch(messagesProvider);
+    if (activeMessages.isNotEmpty) {
+      return _buildMessageCarousel(theme, l10n, glass, activeMessages);
+    }
+
+    return _buildMissionStatementCard(theme, l10n, glass);
+  }
+
+  static const _carouselTintColors = [
+    Color(0xFF4A90D9), // blue
+    Color(0xFF2EAD96), // teal
+    Color(0xFFC87E3A), // amber
+    Color(0xFF7B61C4), // indigo
+    Color(0xFFD45B6A), // rose
+    Color(0xFF3DAB5C), // green
+  ];
+
+  Widget _buildMessageCarousel(
+      ThemeData theme, AppLocalizations l10n, GlassTokens? glass, List<MessageEntity> messages) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startCarouselTimer(messages.length);
+    });
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const MessageListScreen())),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: _carouselTintColors[_carouselPage % _carouselTintColors.length]
+              .withValues(alpha: 0.08),
+        ),
+        child: GlassCard(
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            height: 100,
+            child: Column(
+              children: [
+                Expanded(
+                  child: PageView.builder(
+                    controller: _carouselController,
+                    itemCount: messages.length,
+                    onPageChanged: (index) {
+                      setState(() => _carouselPage = index);
+                    },
+                    itemBuilder: (_, index) {
+                      final msg = messages[index];
+                      final tint = _carouselTintColors[index % _carouselTintColors.length];
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.campaign_outlined,
+                                    size: 18, color: tint),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    msg.title,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.colorScheme.onSurface,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: tint.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    msg.category,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: tint,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _stripHtml(msg.message),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
+                                height: 1.4,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                if (messages.length > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        messages.length,
+                        (i) {
+                          final dotColor = _carouselTintColors[i % _carouselTintColors.length];
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            width: i == _carouselPage ? 16 : 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: i == _carouselPage
+                                  ? dotColor
+                                  : dotColor.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ).animate().fadeIn(delay: 400.ms, duration: 400.ms);
+  }
+
+  static String _stripHtml(String html) {
+    return html
+        .replaceAll(RegExp(r'<[^>]*>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .trim();
+  }
+
+  Widget _buildMissionStatementCard(ThemeData theme, AppLocalizations l10n, GlassTokens? glass) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
       child: Column(

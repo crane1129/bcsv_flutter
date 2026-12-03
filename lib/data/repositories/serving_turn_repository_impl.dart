@@ -43,7 +43,6 @@ class ServingTurnRepositoryImpl implements ServingTurnRepository {
         log('🌐 Fetching serving turns from network');
         final remoteServingTurns = await _remoteDatasource.fetchServingTurns();
 
-        // Cache the results
         await _localDatasource.cacheServingTurns(remoteServingTurns);
 
         return remoteServingTurns.map((m) => m.toEntity()).toList();
@@ -96,13 +95,17 @@ class ServingTurnRepositoryImpl implements ServingTurnRepository {
     if (servingTurns.isEmpty) return null;
 
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
 
-    // Find the serving turn for current week or closest future date
     for (final turn in servingTurns) {
       try {
         final turnDate = DateTime.parse(turn.date);
-        // If turn date is within current week or in the future
-        if (turnDate.isAfter(now.subtract(const Duration(days: 7)))) {
+        final hasWednesdayDuty =
+            turn.prayerDate.isNotEmpty || turn.babysitter.isNotEmpty;
+        final keepUntil = hasWednesdayDuty
+            ? turnDate.add(const Duration(days: 4))
+            : turnDate.add(const Duration(days: 1));
+        if (today.isBefore(keepUntil)) {
           return turn;
         }
       } catch (_) {
@@ -110,7 +113,6 @@ class ServingTurnRepositoryImpl implements ServingTurnRepository {
       }
     }
 
-    // Return the last one if no match found
     return servingTurns.last;
   }
 }

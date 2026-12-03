@@ -166,6 +166,11 @@ class _ServingTurnPageState extends ConsumerState<ServingTurnPage> {
   Widget _buildCurrentWeekCard(ThemeData theme, AppLocalizations l10n,
       ServingTurnEntity turn, String? userName) {
     final dateDisplay = _formatDate(turn.date);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final turnDate = DateTime.tryParse(turn.date);
+    final isPastSunday = turnDate != null && today.isAfter(turnDate);
+    final badgeLabel = isPastSunday ? l10n.servingTabCurrent : l10n.servingTabThisWeek;
 
     return GlassCard(
       borderRadius: BorderRadius.circular(20),
@@ -201,7 +206,7 @@ class _ServingTurnPageState extends ConsumerState<ServingTurnPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    l10n.servingTabThisWeek,
+                    badgeLabel,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.w600,

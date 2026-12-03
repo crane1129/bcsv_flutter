@@ -1,9 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:bcsv_flutter_project/l10n/app_localizations.dart';
 import 'package:bcsv_flutter_project/utilities/package_information.dart';
 import 'package:bcsv_flutter_project/presentation/shared/widgets/glass_card.dart';
-import 'package:bcsv_flutter_project/dialog/update_checker.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -163,7 +164,15 @@ class AboutScreen extends StatelessWidget {
       BuildContext context, ThemeData theme, AppLocalizations l10n) {
     return Center(
       child: OutlinedButton(
-        onPressed: () => checkForUpdate(context),
+        onPressed: () async {
+              final url = Platform.isAndroid
+                  ? 'https://play.google.com/store/apps/details?id=com.bcsv.mobile'
+                  : 'https://apps.apple.com/us/app/bridgeway-palo-alto/id1479258458';
+              final uri = Uri.parse(url);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
         style: OutlinedButton.styleFrom(
           foregroundColor: theme.colorScheme.primary,
           side: BorderSide(
