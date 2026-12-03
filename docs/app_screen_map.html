@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCSV Flutter - Screen Map</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    margin: 0;
+    padding: 24px;
+  }
+  h1 {
+    text-align: center;
+    color: #a8b2ff;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .mermaid {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+</style>
+</head>
+<body>
+
+<h1>BCSV Flutter &mdash; Application Screen Map</h1>
+<p class="subtitle">Screen transition diagram &middot; Generated 2026-09-16</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#6C4CF0"></div> Entry / Hub</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#0EC1A0"></div> Feature Screen</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#FFB020"></div> Staff-Only</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#FF6552"></div> Utility / WebView</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#888"></div> System Action</div>
+</div>
+
+<div class="mermaid">
+flowchart TD
+  %% ── Styles ──
+  classDef entry fill:#6C4CF0,stroke:#8B7CFF,color:#fff,font-weight:bold
+  classDef hub fill:#3a3a6e,stroke:#6C4CF0,color:#fff,font-weight:bold
+  classDef feature fill:#0a3d34,stroke:#0EC1A0,color:#e0e0e0
+  classDef staff fill:#3d2a00,stroke:#FFB020,color:#e0e0e0
+  classDef util fill:#3d1a1a,stroke:#FF6552,color:#e0e0e0
+  classDef sysact fill:#333,stroke:#888,color:#ccc
+
+  %% ── Entry Flow ──
+  LAUNCH(["App Launch"]):::entry
+  SPLASH["SplashScreen\n(logo + init)"]:::entry
+  HOME["HomeScreen\n(Central Hub)"]:::hub
+  NAVBAR["NavBar\n(Drawer Menu)"]:::hub
+  DISCONN["DisconnectScreen\n(No Internet)"]:::util
+
+  LAUNCH -->|"pushReplacement\n(fade, 3.5s)"| SPLASH
+  SPLASH -->|"pushReplacement\n(success)"| HOME
+  SPLASH -->|"pushReplacement\n(no internet)"| DISCONN
+  DISCONN -->|"pushReplacement\n(on reconnect)"| HOME
+
+  HOME -->|"hamburger\nmenu"| NAVBAR
+
+  %% ── Home Screen Cards ──
+  ANNOUNCE["AnnouncementPage"]:::feature
+  MSGLIST["MessageListScreen"]:::feature
+  BIBSRCH["BibleSearchScreen"]:::feature
+  KWSRCH["BibleKeywordSearchScreen"]:::feature
+  SERVING["ServingTurnPage"]:::feature
+  OFFERING["OfferingScreen"]:::feature
+  SUNBIB["SundayBibleTextScreen"]:::feature
+  DAILYBIB["DailyBibleTextScreen"]:::feature
+  MISSION["MissionStatementScreen"]:::feature
+
+  HOME -->|"card tap"| ANNOUNCE
+  HOME -->|"card tap"| MSGLIST
+  HOME -->|"card tap"| BIBSRCH
+  HOME -->|"card tap"| KWSRCH
+  HOME -->|"card tap"| SERVING
+  HOME -->|"card tap"| OFFERING
+  HOME -->|"card tap"| SUNBIB
+  HOME -->|"card tap"| DAILYBIB
+  HOME -->|"hero pill"| MISSION
+
+  %% ── NavBar Items ──
+  KEYVERSE["KeyVerseScreen"]:::feature
+  OPINION["SubmitOpinionScreen"]:::feature
+  REIMBURSE["ReimbursementScreen"]:::feature
+  ABOUT["AboutScreen"]:::feature
+  SETTINGS["SettingsPage"]:::feature
+  WEBVIEW["WebViewApp\n(in-app browser)"]:::util
+  EXIT(["exit(0)"]):::sysact
+
+  NAVBAR -->|"menu item"| KEYVERSE
+  NAVBAR -->|"menu item"| ANNOUNCE
+  NAVBAR -->|"menu item"| SERVING
+  NAVBAR -->|"menu item"| SUNBIB
+  NAVBAR -->|"menu item"| DAILYBIB
+  NAVBAR -->|"menu item"| BIBSRCH
+  NAVBAR -->|"menu item"| KWSRCH
+  NAVBAR -->|"menu item"| OFFERING
+  NAVBAR -->|"menu item"| REIMBURSE
+  NAVBAR -->|"menu item"| OPINION
+  NAVBAR -->|"menu item"| ABOUT
+  NAVBAR -->|"menu item"| SETTINGS
+  NAVBAR -->|"Sermon Archives\nYouTube Live"| WEBVIEW
+  NAVBAR -->|"Exit"| EXIT
+
+  %% ── Staff-Only Screens ──
+  UNCONFIRM["UnconfirmedOpinionsScreen"]:::staff
+  MSGUPLOAD["MessageUploadScreen"]:::staff
+  MSGMANAGE["MessageManagementScreen"]:::staff
+
+  NAVBAR -->|"staff only"| UNCONFIRM
+  NAVBAR -->|"staff only"| MSGUPLOAD
+  NAVBAR -->|"staff only"| MSGMANAGE
+
+  %% ── Sub-navigation ──
+  ACCENT["HomeAccentThemeScreen"]:::feature
+  SETTINGS -->|"accent theme\ntap"| ACCENT
+  OFFERING -->|"direction\nbutton"| WEBVIEW
+
+  %% ── Disconnect Redirects ──
+  OFFERING -.->|"no internet"| DISCONN
+  BIBSRCH -.->|"no internet"| DISCONN
+  KWSRCH -.->|"no internet"| DISCONN
+  OPINION -.->|"no internet"| DISCONN
+  UNCONFIRM -.->|"no internet"| DISCONN
+  MSGUPLOAD -.->|"no internet"| DISCONN
+  MSGMANAGE -.->|"no internet"| DISCONN
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis',
+      rankSpacing: 60,
+      nodeSpacing: 30,
+    },
+    themeVariables: {
+      darkMode: true,
+      background: '#1a1a2e',
+      primaryColor: '#3a3a6e',
+      primaryTextColor: '#e0e0e0',
+      lineColor: '#666',
+      fontSize: '13px',
+    }
+  });
+</script>
+
+</body>
+</html>
